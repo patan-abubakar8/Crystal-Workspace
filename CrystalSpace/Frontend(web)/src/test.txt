@@ -1,0 +1,99 @@
+import React from 'react';
+import { ArrowUpRight, Building2, Eye, Layers3, Pencil, Trash2, UsersRound } from 'lucide-react';
+import type { DepartmentHierarchy } from '../../organizational/api/organizationalUnitsApi';
+import { Button } from '../../../core/ui';
+
+interface DepartmentCardProps {
+  department: DepartmentHierarchy;
+  onOpen: () => void;
+  onEdit?: () => void;
+  onArchive?: () => void;
+}
+
+export const DepartmentCard: React.FC<DepartmentCardProps> = ({
+  department,
+  onOpen,
+  onEdit,
+  onArchive,
+}) => (
+  <div
+    className="card"
+    style={{
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr) auto',
+      alignItems: 'center',
+      gap: 'var(--space-4)',
+      textAlign: 'left',
+      padding: '1.2rem',
+    }}
+  >
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+      <div
+        style={{
+          width: '42px',
+          height: '42px',
+          borderRadius: 'var(--radius-full)',
+          background: 'var(--color-primary-gradient)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#ffffff',
+          fontSize: '0.8rem',
+          flexShrink: 0,
+        }}
+      >
+        <Building2 size={20} />
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: '1rem', overflowWrap: 'anywhere' }}>{department.name}</div>
+        <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{department.code}</div>
+      </div>
+    </div>
+
+    <div style={{ display: 'grid', gap: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <UsersRound size={14} />
+        <span>{department.employee_count ?? 0} employees</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <Layers3 size={14} />
+        <span>{department.team_count ?? 0} teams</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <Building2 size={14} />
+        <span>{department.department_head?.name ?? 'No head assigned'}</span>
+      </div>
+    </div>
+
+    <div style={{ display: 'grid', gap: '0.8rem', justifyItems: 'end' }}>
+      <span className="badge badge-primary">Department</span>
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <button
+          className="btn btn-secondary btn-sm"
+          onClick={onOpen}
+        >
+          <Eye size={14} /> View
+        </button>
+        {onEdit && (
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={onEdit}
+            aria-label={`Edit ${department.name}`}
+          >
+            <Pencil size={14} />
+          </button>
+        )}
+        {onArchive && (
+          <button
+            className="btn btn-danger btn-sm"
+            onClick={onArchive}
+            aria-label={`Archive ${department.name}`}
+            title="Archive department"
+          >
+            <Trash2 size={14} />
+          </button>
+        )}
+      </div>
+    </div>
+  </div>
+);

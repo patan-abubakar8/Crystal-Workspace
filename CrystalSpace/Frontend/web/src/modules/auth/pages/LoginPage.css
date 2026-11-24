@@ -1,0 +1,522 @@
+/* ==========================================================================
+   CrystalSpace Full-Width Unboxed Auth Layout (No Card, No Large Margins)
+   Left Side: "Log in to your crystal Account" + tagline + "Know more about crystal"
+   Right Side: Clean form utilizing the full screen width with no card box
+   Plus Jakarta Sans typography
+   Dynamically styled for Dark & Light themes via tokens
+   ========================================================================== */
+
+.auth-page-container {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  overflow-x: hidden;
+  box-sizing: border-box;
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* ==========================================================================
+   Soft Ambient Glow (Expansive subtle crystal aura)
+   ========================================================================== */
+.auth-ambient-aura {
+  position: absolute;
+  top: 40%;
+  left: 35%;
+  transform: translate(-50%, -50%);
+  width: 900px;
+  height: 900px;
+  max-width: 100vw;
+  max-height: 100vh;
+  border-radius: 8px;
+  pointer-events: none;
+  filter: blur(140px);
+  z-index: 1;
+}
+
+[data-theme='dark'] .auth-ambient-aura {
+  background: radial-gradient(circle, var(--color-accent-soft) 0%, transparent 70%);
+}
+
+[data-theme='light'] .auth-ambient-aura {
+  background: radial-gradient(circle, var(--color-accent-soft) 0%, transparent 70%);
+}
+
+/* ==========================================================================
+   Full-Width Header Bar: Logo on Far Left, Theme Toggle on Far Right
+   ========================================================================== */
+.auth-header-bar {
+  width: 100%;
+  margin: 0;
+  padding: 1.5rem clamp(1.5rem, 4vw, 4rem) 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 20;
+}
+
+.auth-logo-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.auth-theme-toggle {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.auth-theme-toggle:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-focus);
+}
+
+/* ==========================================================================
+   Main 2-Column Content Area (Centered & Close Proximity, No Card)
+   ========================================================================== */
+.auth-split-content {
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(1rem, 2.5vh, 2.5rem) clamp(1.5rem, 4vw, 4rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(3rem, 5vw, 5.5rem);
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   LEFT SIDE: Headline + Tagline + Know more about crystal
+   ========================================================================== */
+.auth-left-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 290px;
+  width: 100%;
+  max-width: 580px;
+  flex-shrink: 1;
+  box-sizing: border-box;
+}
+
+.auth-headline-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-main-headline {
+  font-size: clamp(2.04rem, 3.23vw, 3.23rem);
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.auth-headline-gradient {
+  color: var(--color-accent);
+  display: inline-block;
+  font-weight: 400;
+}
+
+.auth-tagline {
+  color: var(--text-secondary);
+  font-size: clamp(0.8rem, 0.98vw, 0.89rem);
+  line-height: 1.5;
+  font-weight: 400;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.auth-learn-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  color: var(--accent-text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  width: fit-content;
+  transition: gap var(--transition-fast), color var(--transition-fast);
+}
+
+.auth-learn-more-link:hover {
+  color: var(--color-accent-hover);
+  gap: 0.75rem;
+}
+
+.auth-learn-more-desktop {
+  display: inline-flex;
+}
+
+.auth-learn-more-mobile {
+  display: none;
+}
+
+/* ==========================================================================
+   RIGHT SIDE: Pure Form (NO CARD CONTAINER - sits cleanly next to left)
+   ========================================================================== */
+.auth-right-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 440px;
+  flex-shrink: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.auth-clean-form {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-alert-box {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+
+/* Form Groups & Inputs */
+.auth-form-group {
+  margin-bottom: 1.35rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-form-label {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-bottom: 0.45rem;
+  display: block;
+}
+
+.auth-input-field {
+  width: 100%;
+  height: 50px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 0 1.15rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-normal);
+  box-sizing: border-box;
+}
+
+.auth-input-field:focus {
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+
+.auth-input-field::placeholder {
+  color: var(--text-tertiary);
+}
+
+.auth-password-wrapper {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-password-input {
+  padding-right: 2.85rem;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast);
+}
+
+.auth-password-toggle:hover {
+  color: var(--text-primary);
+}
+
+/* Options Row: Remember & Forget */
+.auth-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.8125rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-remember-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.auth-remember-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.auth-forgot-link {
+  color: var(--accent-text);
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.auth-forgot-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+/* Primary Submit Button */
+.auth-submit-btn {
+  width: 100%;
+  height: 50px;
+  padding: 0.9rem;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  border: none;
+  background: var(--color-primary-gradient);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  box-shadow: var(--color-primary-glow);
+  transition: transform var(--transition-fast), opacity var(--transition-fast), box-shadow var(--transition-fast);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  opacity: 0.95;
+  transform: translateY(-1px);
+  box-shadow: var(--color-primary-glow);
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Back Link for Forgot Password */
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.auth-back-link:hover {
+  color: var(--accent-text);
+}
+
+/* Success Confirmation State */
+.auth-success-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0;
+}
+
+.auth-success-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.auth-success-title {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.auth-success-desc {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+/* ==========================================================================
+   Full-Width Footer Bar: Edge-to-Edge Aligned
+   ========================================================================== */
+.auth-footer-bar {
+  width: 100%;
+  margin: 0;
+  padding: 1rem clamp(1.5rem, 4vw, 4rem) 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 20;
+}
+
+.auth-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.auth-footer-link {
+  color: var(--text-tertiary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.auth-footer-link:hover {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Responsive Adaptations
+   ========================================================================== */
+@media (max-width: 960px) {
+  .auth-header-bar {
+    padding: 1.25rem 1.5rem 0.5rem;
+  }
+
+  .auth-split-content {
+    flex-direction: column;
+    gap: 2rem;
+    padding: 1.25rem 1.5rem 2rem;
+  }
+
+  .auth-left-section {
+    max-width: 100%;
+    min-height: auto;
+  }
+
+  .auth-tagline {
+    display: none !important;
+  }
+
+  .auth-learn-more-desktop {
+    display: none !important;
+  }
+
+  .auth-learn-more-mobile {
+    display: inline-flex !important;
+    justify-content: center;
+    margin: 1.75rem auto 0;
+    width: 100%;
+  }
+
+  .auth-right-section {
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .auth-footer-bar {
+    padding: 1rem 1.5rem 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-header-bar {
+    padding: 1rem 1rem 0.5rem;
+  }
+
+  .auth-split-content {
+    gap: 1.5rem;
+    padding: 1rem 1rem 1.75rem;
+  }
+
+  .auth-main-headline {
+    font-size: 1.75rem;
+  }
+
+  .auth-input-field {
+    height: 46px;
+    border-radius: 8px;
+  }
+
+  .auth-submit-btn {
+    height: 46px;
+    border-radius: 8px;
+  }
+
+  .auth-footer-bar {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem;
+    text-align: center;
+    align-items: center;
+  }
+}
