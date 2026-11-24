@@ -14,6 +14,7 @@ import { OrganizationRouter } from "./routes/organization/organization.route.js"
 import { DepartmentRouter } from "./routes/department/department.route.js";
 import { PaymentRouter } from "./routes/payment/payment.route.js";
 import { subscriptionRouter } from "./routes/subsciption/subscription.route.js";
+import { publicRouter } from "./routes/public/public.routes.js";
 
 import cors from "cors";
 import path from "path";
@@ -24,24 +25,27 @@ const app = express();
 app.set("trust proxy", 1);
 
 const allowedOrigins = [
-  "http://localhost:5173",
-  env.client_url?.trim(),
-  env.domain_url?.trim(),
-  env.custom_domain?.trim(),
+    "http://localhost:5173",  // tenant HRMS client
+    "http://localhost:5174",  // landing site
+    "http://localhost:5175",  // admin panel (future)
+    env.client_url?.trim(),
+    env.landing_url?.trim(),
+    env.domain_url?.trim(),
+    env.custom_domain?.trim(),
 ];
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  }),
+    cors({
+        origin(origin, callback) {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            callback(new Error(`Origin ${origin} not allowed by CORS`));
+        },
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    }),
 );
 
 app.use("/payment/webhook", express.raw({ type: "application/json" }));
@@ -72,6 +76,9 @@ app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use("/payment", PaymentRouter);
 
 app.use("/subscription", subscriptionRouter);
+
+// Public landing-site endpoints (no auth required)
+app.use("/public", publicRouter);
 
 app.use(globalErrorHandler);
 
