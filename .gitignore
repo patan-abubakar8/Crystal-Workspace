@@ -1,6 +1,9 @@
 # Dependency directories
 node_modules/
 
+# Frontend build artefacts
+Frontend/
+
 # Build distribution folder
 /dist
 
