@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrystalWorkspace.API/CrystalWorkspace.API.csproj" />
+    <Project Path="src/CrystalWorkspace.Application/CrystalWorkspace.Application.csproj" />
+    <Project Path="src/CrystalWorkspace.Domain/CrystalWorkspace.Domain.csproj" />
+    <Project Path="src/CrystalWorkspace.Infrastructure/CrystalWorkspace.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CrystalWorkspace.Tests/CrystalWorkspace.Tests.csproj" />
+  </Folder>
+</Solution>
