@@ -102,24 +102,37 @@ export function FeaturesSection() {
                 {/* Feature grid */}
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {FEATURES.map((f) => (
-                        <div key={f.title} className="bg-white border border-gray-150 rounded-lg p-6 hover:border-gray-300 hover:shadow-md transition-all duration-300">
-                            <div className="mb-4">
-                                <div className={`w-10 h-10 rounded-lg ${f.bg} flex items-center justify-center`}>
-                                    <span className={`text-xl ${f.color}`}>{f.icon}</span>
+                        <div
+                            key={f.title}
+                            className="group relative flex flex-col bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:-translate-y-1 hover:border-slate-300 transition-all duration-300"
+                        >
+                            {/* Header: Icon + Feature Name */}
+                            <div className="flex items-center gap-2.5 pb-3.5 mb-3.5 border-b border-slate-100">
+                                <div className={`w-8 h-8 shrink-0 rounded-lg ${f.bg} flex items-center justify-center ring-1 ring-inset ring-black/5 group-hover:scale-105 transition-transform duration-300`}>
+                                    <span className={`text-base leading-none ${f.color}`}>{f.icon}</span>
                                 </div>
+                                <h3 className="text-base font-semibold tracking-tight text-slate-900">
+                                    {f.title}
+                                </h3>
                             </div>
-                            <h3 className="text-base font-semibold mb-2 text-black">{f.title}</h3>
-                            <p className="text-sm text-[#9EA3B5] mb-4">{f.desc}</p>
-                            <ul className="space-y-2.5">
+
+                            {/* Description */}
+                            <p className="text-sm text-slate-600 leading-relaxed mb-5">
+                                {f.desc}
+                            </p>
+
+                            {/* Feature Pills */}
+                            <div className="mt-auto pt-4 border-t border-slate-100 flex flex-wrap gap-2">
                                 {f.features.map((feature) => (
-                                    <li key={feature} className="flex items-center gap-2 text-sm text-[#9EA3B5]">
-                                        <svg width="4" height="4" viewBox="0 0 4 4" fill="currentColor" className="flex-shrink-0">
-                                            <circle cx="2" cy="2" r="2" />
-                                        </svg>
+                                    <span
+                                        key={feature}
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200/80 group-hover:border-slate-300/80 transition-colors"
+                                    >
+                                        <span className={`w-1.5 h-1.5 rounded-full bg-current shrink-0 ${f.color}`} />
                                         {feature}
-                                    </li>
+                                    </span>
                                 ))}
-                            </ul>
+                            </div>
                         </div>
                     ))}
                 </div>
