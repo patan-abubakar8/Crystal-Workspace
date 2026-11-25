@@ -2,7 +2,10 @@
 node_modules/
 
 # Frontend build artefacts
-Frontend/
+
+
+# Frontend build artefacts
+Legacy/
 
 # Build distribution folder
 /dist
