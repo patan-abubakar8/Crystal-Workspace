@@ -5,3 +5,12 @@ coverage/
 .env.*
 !.env.example
 *.log
+
+# .NET build artifacts & IDE files
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
