@@ -1,16 +1,83 @@
+# Dependency directories
 node_modules/
-dist/
+
+# Build distribution folder
+/dist
+
+# Build output directories
+bin/
+obj/
+
+# Coverage reports
 coverage/
+
+# Log directories and files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.local
+*.ntvs*
+*.njsproj
+*.sw?
+
+# VS Code workspace files
+.vscode/*
+!.vscode/extensions.json
+
+# IDE/editor specific directories
+.idea/
+.DS_Store
+
+# Visual Studio cache and user files
+.vs/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+MonoAndroid/
+MonoTouch/
+
+# Build result patterns (Debug/Release, etc.)
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+
+# Additional test logs
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# User data files
+*.db
+*.sqlite
+*.sqlite3
+app.db
+
+# Environment files
 .env
 .env.*
 !.env.example
-*.log
 
-# .NET build artifacts & IDE files
-bin/
-obj/
-.vs/
-*.user
-*.suo
-TestResults/
+# Dotnet tooling files
+.dotnet/
+.history/
+.ionide/
+
+# Go and generic build artifacts
+*.exe
+Backend/bin/
+*.freebuff/
+
 
