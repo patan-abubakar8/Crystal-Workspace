@@ -1,48 +1,36 @@
 import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-type BadgeVariant = 'default' | 'blue' | 'purple' | 'cyan' | 'green' | 'yellow' | 'red' | 'orange'
-type BadgeSize = 'sm' | 'md'
+const badgeVariants = cva(
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  {
+    variants: {
+      variant: {
+        default:
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
+        secondary:
+          'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        destructive:
+          'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        outline: 'text-foreground border-input',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  }
+)
 
-interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: BadgeVariant
-  size?: BadgeSize
-}
+interface BadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof badgeVariants> {}
 
-const variantClasses: Record<BadgeVariant, string> = {
-  default: 'bg-border-default/50 text-text-sub',
-  blue:    'bg-accent-blue/15   text-accent-blue',
-  purple:  'bg-accent-purple/15 text-accent-purple',
-  cyan:    'bg-accent-cyan/15   text-accent-cyan',
-  green:   'bg-accent-green/15  text-accent-green',
-  yellow:  'bg-accent-yellow/15 text-accent-yellow',
-  red:     'bg-accent-red/15    text-accent-red',
-  orange:  'bg-accent-orange/15 text-accent-orange',
-}
-
-const sizeClasses: Record<BadgeSize, string> = {
-  sm: 'px-2 py-0.5 text-[10px]',
-  md: 'px-2.5 py-1 text-xs',
-}
-
-export function Badge({
-  variant = 'default',
-  size = 'md',
-  className,
-  children,
-  ...props
-}: BadgeProps) {
+export function Badge({ className, variant, ...props }: BadgeProps) {
   return (
     <span
-      className={cn(
-        'inline-flex items-center gap-1 font-semibold rounded-full',
-        variantClasses[variant],
-        sizeClasses[size],
-        className
-      )}
+      className={cn(badgeVariants({ variant }), className)}
       {...props}
-    >
-      {children}
-    </span>
+    />
   )
 }

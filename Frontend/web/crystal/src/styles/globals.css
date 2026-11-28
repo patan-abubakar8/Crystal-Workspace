@@ -28,6 +28,28 @@
     --accent-yellow: #F5A623;
     --accent-red: #E84B4B;
     --accent-orange: #F97316;
+
+    /* shadcn/ui design system tokens (HSL) */
+    --background: 0 0% 5.1%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 10.2%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 10.2%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 204 87% 53%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 358 81% 63%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 204 87% 53%;
+    --radius: 0.5rem;
 }
 
 * {
