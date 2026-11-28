@@ -3,6 +3,8 @@ import RootLayout from './layout'
 
 // Public site
 import { HomePage } from '@/modules/publicsite'
+// Auth
+import { LoginPage } from '@/modules/auth/pages/LoginPage'
 
 const router = createBrowserRouter([
     {
@@ -27,7 +29,7 @@ const router = createBrowserRouter([
             },
             {
                 path: 'login',
-                element: <div className="p-6"><h1 className="text-2xl font-bold">Login</h1><p className="text-text-sub mt-2">Coming soon</p></div>,
+                element: <LoginPage />,
             },
             {
                 path: 'register',
