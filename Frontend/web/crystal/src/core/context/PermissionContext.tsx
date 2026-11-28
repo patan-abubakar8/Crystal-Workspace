@@ -31,7 +31,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const can = useCallback(
     (page: string, action: PermissionAction): boolean => {
-      if (user?.role === 'SuperAdmin') {
+      if (user?.isPlatformAdmin) {
         return true;
       }
 
@@ -42,18 +42,18 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const perm = permissions[page];
       switch (action) {
         case 'view':
-          return !!perm.can_view;
+          return !!perm.canView;
         case 'create':
-          return !!perm.can_create;
+          return !!perm.canCreate;
         case 'update':
-          return !!perm.can_update;
+          return !!perm.canUpdate;
         case 'delete':
-          return !!perm.can_delete;
+          return !!perm.canDelete;
         default:
           return false;
       }
     },
-    [user?.role, permissions]
+    [user?.isPlatformAdmin, permissions]
   );
 
   return (

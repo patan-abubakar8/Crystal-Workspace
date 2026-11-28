@@ -2,18 +2,23 @@ export type UserRole = 'SuperAdmin' | 'Admin' | 'HR' | 'Manager' | 'Employee';
 
 export interface User {
   id: string;
+  tenantId?: string | null;
   email: string;
-  role: UserRole;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  roleId?: string | null;
+  roleName: string;
+  isPlatformAdmin: boolean;
+  isActive: boolean;
+  emailVerified: boolean;
+  lastLoginAt?: string | null;
 }
 
 export interface AuthSession {
-  access_token: string;
-  refresh_token: string;
-  expires_in: number;
-  token_type: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
   user: User;
   tenant?: TenantSummary | null;
   permissions: IReadOnlyList<string>;
@@ -234,11 +239,11 @@ export interface TaskItem {
 }
 
 export interface PagePermission {
-  page: string;
-  can_view: boolean;
-  can_create: boolean;
-  can_update: boolean;
-  can_delete: boolean;
+  module: string;
+  canView: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 }
 
 export type PermissionsMap = Record<string, PagePermission>;

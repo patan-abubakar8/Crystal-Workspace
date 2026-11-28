@@ -19,7 +19,6 @@ interface AuthContextType {
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => void;
-  demoLogin: (role: 'SuperAdmin' | 'HR') => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -55,15 +54,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (credentials: LoginCredentials) => {
     try {
       const session: AuthSession = await authApi.login(credentials);
-      authStore.actions.setToken(session.access_token);
+      authStore.actions.setToken(session.accessToken);
       authStore.actions.setUser(session.user);
       queryClient.setQueryData(queryKeys.auth.profile, { user: session.user });
-      identifyAnalyticsUser(session.user, { role: session.user.role, method: 'password' });
+      identifyAnalyticsUser(session.user, { role: session.user.roleName, method: 'password' });
       captureAnalyticsEvent('user_signed_in', {
-        role: session.user.role,
+        role: session.user.roleName,
         method: 'password',
       });
-      success('Welcome back!', `Logged in as ${session.user.role} (${session.user.email})`);
+      success('Welcome back!', `Logged in as ${session.user.roleName} (${session.user.email})`);
     } catch (err: { message?: string }) {
       error('Authentication Failed', err.message || 'Invalid credentials');
       throw err;
@@ -76,14 +75,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     captureAnalyticsEvent('user_signed_out');
     resetAnalyticsUser();
     success('Logged Out', 'You have been safely signed out.');
-  };
-
-  const demoLogin = async (role: 'SuperAdmin' | 'HR') => {
-    try {
-      await authStore.actions.demoLogin(role);
-    } catch (err) {
-      throw err;
-    }
   };
 
   useEffect(() => {
@@ -101,7 +92,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading: isLoading || isProfileLoading,
         login,
         logout,
-        demoLogin,
       }}
     >
       {children}

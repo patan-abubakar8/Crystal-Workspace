@@ -69,7 +69,8 @@ export const queryKeys = {
   attendance: {
     today: ['attendance', 'today'] as const,
     heatmap: (employeeId?: string, months?: number) => ['attendance', 'heatmap', employeeId, months] as const,
-    summary: (employeeId?: string, days?: number) => ['attendance', 'summary', employeeId, days] as const,
+    summary: (employeeId?: string, days?: number, year?: number, month?: number) =>
+      ['attendance', 'summary', employeeId, days, year, month] as const,
     overview: ['attendance', 'overview'] as const,
     list: (filters?: Record<string, unknown>) => ['attendance', 'list', filters] as const,
   },

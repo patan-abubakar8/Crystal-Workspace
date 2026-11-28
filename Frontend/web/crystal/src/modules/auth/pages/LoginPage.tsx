@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useAuth } from '../context/AuthContext';
 import './LoginPage.css';
 
 export const LoginPage: React.FC = () => {
@@ -8,26 +10,21 @@ export const LoginPage: React.FC = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
         setLoading(true);
         try {
-            const res = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
-            });
-            if (!res.ok) throw new Error('Invalid credentials');
-            const data = await res.json();
-            localStorage.setItem('token', data.accessToken ?? data.token);
+            await login({ email, password });
             if (rememberMe) {
                 localStorage.setItem('rememberMe', 'true');
             }
-            window.location.href = '/';
-        } catch (err: any) {
-            setError(err.message || 'Login failed');
+            navigate({ to: '/dashboard' });
+        } catch (err) {
+            setError((err as Error).message || 'Login failed');
         } finally {
             setLoading(false);
         }

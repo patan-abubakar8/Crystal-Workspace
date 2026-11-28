@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Button, Card } from '@/components/ui'
-import { Badge } from '@/components/ui'
+import { Button, Card, CardContent } from '@/components/ui'
 import axios from 'axios'
 
 interface Plan {
@@ -111,8 +110,8 @@ export function PricingSection() {
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
                     {plans.map((plan) => (
-                        <Card.Root key={plan.id} hover={plan.popular}>
-                            <Card.Body className="pt-6">
+                        <Card key={plan.id}>
+                            <CardContent className="pt-6">
                                 <div className="flex items-center gap-2 mb-2">
                                     <div className="w-3 h-3 rounded-full" style={{ background: plan.color }} />
                                     <span className="text-base font-semibold text-white">{plan.name}</span>
@@ -156,8 +155,8 @@ export function PricingSection() {
                                 >
                                     {plan.cta}
                                 </Button>
-                            </Card.Body>
-                        </Card.Root>
+                            </CardContent>
+                        </Card>
                     ))}
                 </div>
 

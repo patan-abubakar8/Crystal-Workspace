@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
 import { useState, useEffect } from 'react'
 
@@ -12,7 +12,6 @@ const NAV_LINKS = [
 export function Navbar() {
     const [scrolled, setScrolled] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
-    const location = useLocation()
 
     useEffect(() => {
         const handleScroll = () => {
@@ -36,13 +35,13 @@ export function Navbar() {
                     {/* Desktop Nav */}
                     <nav className="hidden md:flex items-center gap-6 mx-auto">
                         {NAV_LINKS.map((link) => (
-                            <Link
+                            <a
                                 key={link.label}
-                                to={link.href}
+                                href={link.href}
                                 className="text-sm font-medium text-[#9EA3B5] hover:text-white transition-colors"
                             >
                                 {link.label}
-                            </Link>
+                            </a>
                         ))}
                     </nav>
 
@@ -51,12 +50,12 @@ export function Navbar() {
                         <Link to="/login" className="text-sm font-medium px-5 py-2 text-white border border-[#10B981] rounded-lg hover:bg-[#10B981]/10 transition-colors">
                             Sign In
                         </Link>
-                        <Link
-                            to="/register"
+                        <a
+                            href="/register"
                             className="px-5 py-2 bg-[#10B981] text-white text-sm font-medium rounded-lg hover:bg-[#059669] transition-colors"
                         >
                             Get Started
-                        </Link>
+                        </a>
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -73,26 +72,26 @@ export function Navbar() {
                     <div className="md:hidden mt-3 bg-[#0D0F14]/95 backdrop-blur-md border border-[#2A2D3A] rounded-2xl p-4">
                         <div className="flex flex-col gap-3">
                             {NAV_LINKS.map((link) => (
-                                <Link
+                                <a
                                     key={link.label}
-                                    to={link.href}
+                                    href={link.href}
                                     className="px-3 py-2 text-sm font-medium text-[#9EA3B5] hover:text-white"
                                     onClick={() => setMenuOpen(false)}
                                 >
                                     {link.label}
-                                </Link>
+                                </a>
                             ))}
                             <div className="border-t border-[#2A2D3A] pt-3 flex flex-col gap-3 mt-2">
                                 <Link to="/login" className="px-5 py-2 text-sm font-medium text-white border border-[#10B981] rounded-lg hover:bg-[#10B981]/10 transition-colors text-center">
                                     Sign In
                                 </Link>
-                                <Link
-                                    to="/register"
+                                <a
+                                    href="/register"
                                     onClick={() => setMenuOpen(false)}
                                     className="px-5 py-2 bg-[#10B981] text-white text-sm font-medium rounded-lg hover:bg-[#059669] transition-colors text-center"
                                 >
                                     Get Started
-                                </Link>
+                                </a>
                             </div>
                         </div>
                     </div>

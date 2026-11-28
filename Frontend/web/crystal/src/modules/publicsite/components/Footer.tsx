@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom'
-
 export function Footer() {
     return (
         <footer className="bg-[#13161E] border-t border-[#2A2D3A] py-12">
@@ -32,9 +30,9 @@ export function Footer() {
                         </h4>
                         <ul className="space-y-2 text-sm text-[#9EA3B5]">
                             <li><a href="#features" className="hover:text-white transition">Features</a></li>
-                            <li><Link to="/pricing" className="hover:text-white transition">Pricing</Link></li>
-                            <li><Link to="/register" className="hover:text-white transition">Get Started</Link></li>
-                            <li><Link to="/contact" className="hover:text-white transition">Book a Demo</Link></li>
+                            <li><a href="/pricing" className="hover:text-white transition">Pricing</a></li>
+                            <li><a href="/register" className="hover:text-white transition">Get Started</a></li>
+                            <li><a href="/contact" className="hover:text-white transition">Book a Demo</a></li>
                         </ul>
                     </div>
 
@@ -56,9 +54,9 @@ export function Footer() {
                             Company
                         </h4>
                         <ul className="space-y-2 text-sm text-[#9EA3B5]">
-                            <li><Link to="/contact" className="hover:text-white transition">Contact</Link></li>
-                            <li><Link to="/privacy" className="hover:text-white transition">Privacy Policy</Link></li>
-                            <li><Link to="/terms" className="hover:text-white transition">Terms of Service</Link></li>
+                            <li><a href="/contact" className="hover:text-white transition">Contact</a></li>
+                            <li><a href="/privacy" className="hover:text-white transition">Privacy Policy</a></li>
+                            <li><a href="/terms" className="hover:text-white transition">Terms of Service</a></li>
                         </ul>
                     </div>
                 </div>

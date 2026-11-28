@@ -2,6 +2,24 @@
 @import "tailwindcss";
 
 :root {
+  /* Light theme variables (already defined) */
+}
+
+/* Dark mode class overrides */
+.dark {
+    --bg-base: #111214;
+    --bg-surface: #181a20;
+    --bg-sidebar: #15171d;
+    --bg-card: #1f222b;
+    --bg-card-hover: #242830;
+    --bg-topbar: #181a20;
+    --text-strong: #e0e5f0;
+    --text-sub: #b3b9c9;
+    --text-soft: #7a7e8c;
+    --border-default: #2d3040;
+    --border-active: #3a3e50;
+}
+
     /* Backgrounds */
     --bg-base: #0D0F14;
     --bg-surface: #13161E;
@@ -50,6 +68,62 @@
     --input: 0 0% 15%;
     --ring: 204 87% 53%;
     --radius: 0.5rem;
+}
+
+/*
+ * Tailwind v4 theme mapping. Without this block the CSS variables above are
+ * plain custom properties and utilities such as `bg-card`, `text-text-sub` or
+ * `border-border` are never generated.
+ */
+@theme inline {
+    /* Design system tokens */
+    --color-bg-base: var(--bg-base);
+    --color-bg-surface: var(--bg-surface);
+    --color-bg-sidebar: var(--bg-sidebar);
+    --color-bg-card: var(--bg-card);
+    --color-bg-card-hover: var(--bg-card-hover);
+    --color-bg-topbar: var(--bg-topbar);
+
+    --color-text-strong: var(--text-strong);
+    --color-text-sub: var(--text-sub);
+    --color-text-soft: var(--text-soft);
+    --color-text-disabled: var(--text-disabled);
+
+    --color-border-default: var(--border-default);
+    --color-border-active: var(--border-active);
+
+    --color-accent-blue: var(--accent-blue);
+    --color-accent-purple: var(--accent-purple);
+    --color-accent-cyan: var(--accent-cyan);
+    --color-accent-green: var(--accent-green);
+    --color-accent-yellow: var(--accent-yellow);
+    --color-accent-red: var(--accent-red);
+    --color-accent-orange: var(--accent-orange);
+
+    /* shadcn/ui tokens (HSL stored in :root) */
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-card-foreground: hsl(var(--card-foreground));
+    --color-popover: hsl(var(--popover));
+    --color-popover-foreground: hsl(var(--popover-foreground));
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-secondary: hsl(var(--secondary));
+    --color-secondary-foreground: hsl(var(--secondary-foreground));
+    --color-muted: hsl(var(--muted));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-accent: hsl(var(--accent));
+    --color-accent-foreground: hsl(var(--accent-foreground));
+    --color-destructive: hsl(var(--destructive));
+    --color-destructive-foreground: hsl(var(--destructive-foreground));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-ring: hsl(var(--ring));
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
 }
 
 * {

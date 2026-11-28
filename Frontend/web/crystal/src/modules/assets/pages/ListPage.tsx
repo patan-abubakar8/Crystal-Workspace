@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, Badge, Avatar, Input } from '@/components/ui'
+import { Button, Card, CardContent, Badge, Avatar, AvatarFallback, Input } from '@/components/ui'
 import { Plus, Search, MoreVertical } from 'lucide-react'
 
 const MOCK_ASSETS = [
@@ -33,21 +33,20 @@ export default function AssetsListPage() {
       <div className="flex items-center gap-4 mb-6">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-soft" />
-          <Input.Wrapper className="pl-9">
-            <Input.Input
-              placeholder="Search assets..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </Input.Wrapper>
+          <Input
+            className="pl-9"
+            placeholder="Search assets..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
       </div>
 
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {MOCK_ASSETS.filter(a => a.name.toLowerCase().includes(search.toLowerCase())).map((asset) => (
-          <Card.Root key={asset.id} hover>
-            <Card.Body>
+          <Card key={asset.id}>
+            <CardContent className="p-5">
               <div className="flex items-start justify-between mb-3">
                 <div className="w-10 h-10 rounded-lg bg-bg-card-hover flex items-center justify-center text-2xl">
                   💻
@@ -60,9 +59,9 @@ export default function AssetsListPage() {
               <p className="text-xs text-text-sub mb-3">{asset.category}</p>
               <div className="flex items-center justify-between mt-auto">
                 <div className="flex items-center gap-2">
-                  <Avatar.Root size="sm">
-                    <Avatar.Fallback>{asset.assignedTo ? asset.assignedTo.slice(0, 2) : '?'}</Avatar.Fallback>
-                  </Avatar.Root>
+                  <Avatar className="size-8">
+                    <AvatarFallback>{asset.assignedTo ? asset.assignedTo.slice(0, 2) : '?'}</AvatarFallback>
+                  </Avatar>
                   <span className="text-xs text-text-sub truncate max-w-[100px]">
                     {asset.assignedTo || 'Unassigned'}
                   </span>
@@ -71,8 +70,8 @@ export default function AssetsListPage() {
                   <MoreVertical className="size-4" />
                 </Button>
               </div>
-            </Card.Body>
-          </Card.Root>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>

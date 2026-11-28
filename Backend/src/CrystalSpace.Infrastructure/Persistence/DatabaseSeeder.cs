@@ -20,6 +20,59 @@ public sealed class DatabaseSeeder(
     private const string DemoTenantSlug = "acme";
     private const string DemoPassword = "Admin@123";
 
+    /// <summary>Demo workspace users, spread across the default and demo roles.</summary>
+    private static readonly (string Email, string FirstName, string LastName, string Role)[] DemoUsers =
+    [
+        ("admin@acme.test", "Avery", "Stone", "TenantAdmin"),
+        ("ops@acme.test", "Nadia", "Okafor", "TenantAdmin"),
+        ("hr@acme.test", "Priya", "Nair", "HR"),
+        ("maya.iyer@acme.test", "Maya", "Iyer", "HR"),
+        ("tom.becker@acme.test", "Tom", "Becker", "HR"),
+        ("manager@acme.test", "Marcus", "Reed", "Manager"),
+        ("daniel.kim@acme.test", "Daniel", "Kim", "Manager"),
+        ("sara.mendez@acme.test", "Sara", "Mendez", "Manager"),
+        ("employee@acme.test", "Liam", "Chen", "Employee"),
+        ("oliver.park@acme.test", "Oliver", "Park", "Employee"),
+        ("zara.hussain@acme.test", "Zara", "Hussain", "Employee"),
+        ("noah.williams@acme.test", "Noah", "Williams", "Employee"),
+        ("emma.dubois@acme.test", "Emma", "Dubois", "Employee"),
+        ("rahul.verma@acme.test", "Rahul", "Verma", "Employee"),
+        ("lucas.moreau@acme.test", "Lucas", "Moreau", "Finance"),
+        ("ines.costa@acme.test", "Ines", "Costa", "Finance"),
+        ("hannah.schmidt@acme.test", "Hannah", "Schmidt", "Recruiter"),
+        ("arjun.rao@acme.test", "Arjun", "Rao", "Recruiter"),
+        ("grace.li@acme.test", "Grace", "Li", "Auditor"),
+        ("victor.hughes@acme.test", "Victor", "Hughes", "Auditor")
+    ];
+
+    /// <summary>Extra demo roles (beyond the four defaults) with their permission sets.</summary>
+    private static readonly IReadOnlyDictionary<string, string[]> DemoRoles =
+        new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Finance"] =
+            [
+                PermissionCatalog.DashboardView, PermissionCatalog.EmployeesView, PermissionCatalog.PayrollView,
+                PermissionCatalog.PayrollManage, PermissionCatalog.PayrollApprove, PermissionCatalog.ExpensesView,
+                PermissionCatalog.ExpensesApprove, PermissionCatalog.BillingView, PermissionCatalog.ReportsView,
+                PermissionCatalog.AnnouncementsView
+            ],
+            ["Recruiter"] =
+            [
+                PermissionCatalog.DashboardView, PermissionCatalog.EmployeesView, PermissionCatalog.RecruitmentView,
+                PermissionCatalog.RecruitmentManage, PermissionCatalog.RecruitmentHire, PermissionCatalog.ReportsView,
+                PermissionCatalog.AnnouncementsView
+            ],
+            ["Auditor"] =
+            [
+                PermissionCatalog.DashboardView, PermissionCatalog.EmployeesView, PermissionCatalog.DepartmentsView,
+                PermissionCatalog.DesignationsView, PermissionCatalog.OrganizationView, PermissionCatalog.AttendanceView,
+                PermissionCatalog.LeaveView, PermissionCatalog.PayrollView, PermissionCatalog.AssetsView,
+                PermissionCatalog.ExpensesView, PermissionCatalog.ProjectsView, PermissionCatalog.CustomersView,
+                PermissionCatalog.ReportsView, PermissionCatalog.UsersView, PermissionCatalog.RolesView,
+                PermissionCatalog.SettingsView, PermissionCatalog.BillingView, PermissionCatalog.SupportView
+            ]
+        };
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await SeedPermissionsAsync(cancellationToken);
@@ -27,13 +80,88 @@ public sealed class DatabaseSeeder(
 
         if (await context.Tenants.AnyAsync(t => t.Slug == DemoTenantSlug, cancellationToken))
         {
-            logger.LogInformation("Demo workspace already present; skipping demo seed.");
+            logger.LogInformation("Demo workspace already present; ensuring demo users exist.");
+            await SeedDemoUsersAsync(cancellationToken);
             return;
         }
 
         logger.LogInformation("Seeding demo workspace '{Slug}'...", DemoTenantSlug);
         await SeedDemoWorkspaceAsync(cancellationToken);
+        await SeedDemoUsersAsync(cancellationToken);
         logger.LogInformation("Demo workspace seeded. Sign in with admin@acme.test / {Password}", DemoPassword);
+    }
+
+    // ------------------------------------------------------------ demo users
+
+    /// <summary>
+    /// Makes sure the demo workspace has the extra roles and all <see cref="DemoUsers"/>
+    /// in place. Safe to run repeatedly: existing roles and emails are left untouched.
+    /// </summary>
+    private async Task SeedDemoUsersAsync(CancellationToken cancellationToken)
+    {
+        var tenant = await context.Tenants.FirstOrDefaultAsync(t => t.Slug == DemoTenantSlug, cancellationToken);
+        if (tenant is null)
+            return;
+
+        var permissions = await context.Permissions.ToDictionaryAsync(p => p.Key, p => p.Id, cancellationToken);
+        var roles = await context.Roles.Where(r => r.TenantId == tenant.Id).ToListAsync(cancellationToken);
+        var rolesByName = roles.ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (roleName, keys) in DemoRoles)
+        {
+            if (rolesByName.ContainsKey(roleName))
+                continue;
+
+            var role = new Role
+            {
+                TenantId = tenant.Id,
+                Name = roleName,
+                Description = $"{roleName} demo role",
+                IsSystem = false
+            };
+            context.Roles.Add(role);
+            rolesByName[roleName] = role;
+
+            foreach (var key in keys.Distinct())
+            {
+                if (permissions.TryGetValue(key, out var permissionId))
+                    context.RolePermissions.Add(new RolePermission { RoleId = role.Id, PermissionId = permissionId });
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        var existingEmails = await context.Users
+            .Where(u => u.TenantId == tenant.Id)
+            .Select(u => u.Email)
+            .ToListAsync(cancellationToken);
+        var existing = new HashSet<string>(existingEmails, StringComparer.OrdinalIgnoreCase);
+
+        var added = 0;
+        foreach (var demo in DemoUsers)
+        {
+            if (existing.Contains(demo.Email) || !rolesByName.TryGetValue(demo.Role, out var role))
+                continue;
+
+            context.Users.Add(new User
+            {
+                TenantId = tenant.Id,
+                Email = demo.Email,
+                PasswordHash = passwordHasher.Hash(DemoPassword),
+                FirstName = demo.FirstName,
+                LastName = demo.LastName,
+                RoleId = role.Id,
+                IsActive = true,
+                EmailVerified = true
+            });
+            added++;
+        }
+
+        if (added == 0)
+            return;
+
+        await context.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Seeded {Count} demo users across {RoleCount} roles.", added, rolesByName.Count);
     }
 
     // ------------------------------------------------------------ catalogue
