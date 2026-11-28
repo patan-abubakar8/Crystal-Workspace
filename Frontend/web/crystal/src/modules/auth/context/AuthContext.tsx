@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { createContext, useContext, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authApi, type LoginCredentials } from '../api/authApi';
 import type { User, AuthSession } from '../../../types';
 import { APP_CONFIG } from '../../../core/config';
@@ -10,6 +10,7 @@ import {
   identifyAnalyticsUser,
   resetAnalyticsUser,
 } from '../../../core/analytics/posthog';
+import { authStore, useAuthStore } from '../../../stores/authStore';
 
 interface AuthContextType {
   token: string | null;
@@ -26,9 +27,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const queryClient = useQueryClient();
   const { success, error } = useNotification();
-  const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem(APP_CONFIG.AUTH_TOKEN_KEY);
-  });
+
+  const { token, user, isAuthenticated, isLoading } = useAuthStore((state) => ({
+    token: state.token,
+    user: state.user,
+    isAuthenticated: state.isAuthenticated,
+    isLoading: state.isLoading,
+  }));
 
   const {
     data: profileData,
@@ -41,41 +46,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     staleTime: 1000 * 60 * 5,
   });
 
-  const user = profileData?.user || null;
-
-  const loginMutation = useMutation({
-    mutationFn: (credentials: LoginCredentials) => authApi.login(credentials),
-    onSuccess: (session: AuthSession) => {
-      localStorage.setItem(APP_CONFIG.AUTH_TOKEN_KEY, session.access_token);
-      setToken(session.access_token);
-      queryClient.setQueryData(queryKeys.auth.profile, { user: session.user });
-      identifyAnalyticsUser(session.user);
-      captureAnalyticsEvent('user_signed_in', { role: session.user.role, method: 'password' });
-      success('Welcome back!', `Logged in as ${session.user.role} (${session.user.email})`);
-    },
-    onError: (err: { message?: string }) => {
-      error('Authentication Failed', err.message || 'Invalid credentials');
-    },
-  });
+  useEffect(() => {
+    if (profileData?.user) {
+      authStore.actions.setUser(profileData.user);
+    }
+  }, [profileData?.user]);
 
   const login = async (credentials: LoginCredentials) => {
-    await loginMutation.mutateAsync(credentials);
+    try {
+      const session: AuthSession = await authApi.login(credentials);
+      authStore.actions.setToken(session.access_token);
+      authStore.actions.setUser(session.user);
+      queryClient.setQueryData(queryKeys.auth.profile, { user: session.user });
+      identifyAnalyticsUser(session.user, { role: session.user.role, method: 'password' });
+      captureAnalyticsEvent('user_signed_in', {
+        role: session.user.role,
+        method: 'password',
+      });
+      success('Welcome back!', `Logged in as ${session.user.role} (${session.user.email})`);
+    } catch (err: { message?: string }) {
+      error('Authentication Failed', err.message || 'Invalid credentials');
+      throw err;
+    }
   };
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(APP_CONFIG.AUTH_TOKEN_KEY);
-    setToken(null);
+  const logout = () => {
+    authStore.actions.logout();
     queryClient.clear();
     captureAnalyticsEvent('user_signed_out');
     resetAnalyticsUser();
     success('Logged Out', 'You have been safely signed out.');
-  }, [queryClient, success]);
+  };
 
   const demoLogin = async (role: 'SuperAdmin' | 'HR') => {
-    if (role === 'SuperAdmin') {
-      await login({ email: 'superadmin@organize.com', password: 'Admin@123' });
-    } else {
-      await login({ email: 'hr@organize.com', password: 'HR@123' });
+    try {
+      await authStore.actions.demoLogin(role);
+    } catch (err) {
+      throw err;
     }
   };
 
@@ -90,8 +97,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         token,
         user,
-        isAuthenticated: !!token && !!user,
-        isLoading: isProfileLoading || loginMutation.isPending,
+        isAuthenticated,
+        isLoading: isLoading || isProfileLoading,
         login,
         logout,
         demoLogin,
