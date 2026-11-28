@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CrystalWorkspace.UnitTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CrystalWorkspace.Application\CrystalWorkspace.Application.csproj" />
+    <ProjectReference Include="..\..\src\CrystalWorkspace.Infrastructure\CrystalWorkspace.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\CrystalWorkspace.Domain\CrystalWorkspace.Domain.csproj" />
+  </ItemGroup>
+</Project>

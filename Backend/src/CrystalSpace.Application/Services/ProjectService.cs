@@ -1,0 +1,651 @@
+using CrystalSpace.Application.Common;
+using CrystalSpace.Application.DTOs;
+using CrystalSpace.Application.Interfaces;
+using CrystalSpace.Application.Interfaces.Persistence;
+using CrystalSpace.Application.Interfaces.Services;
+using CrystalSpace.Application.Mappings;
+using CrystalSpace.Domain.Entities;
+using CrystalSpace.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace CrystalSpace.Application.Services;
+
+public sealed class ProjectService(
+    IUnitOfWork unitOfWork,
+    ICurrentUser currentUser,
+    IDateTimeProvider clock) : IProjectService
+{
+    // ------------------------------------------------------------ projects
+
+    public async Task<PagedResult<ProjectDto>> GetPagedAsync(PageQuery query, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+
+        var projects = unitOfWork.Projects.Query()
+            .Where(p => p.TenantId == tenantId);
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim().ToLowerInvariant();
+            projects = projects.Where(p =>
+                p.Name.ToLower().Contains(term) ||
+                p.Code.ToLower().Contains(term) ||
+                (p.ClientName ?? string.Empty).ToLower().Contains(term));
+        }
+
+        var paged = await projects
+            .OrderByDescending(p => p.CreatedAt)
+            .ToPagedResultAsync(query.Page, query.PageSize, ct);
+
+        var stats = await ProjectStatsAsync(tenantId, paged.Items.Select(p => p.Id), ct);
+        var managers = await EmployeeNamesAsync(
+            paged.Items.Where(p => p.ManagerEmployeeId.HasValue).Select(p => p.ManagerEmployeeId!.Value), ct);
+
+        return new PagedResult<ProjectDto>(
+            paged.Items.Select(p =>
+            {
+                var stat = stats.GetValueOrDefault(p.Id);
+                var dto = p.ToDto(stat.Members, stat.Tasks, stat.Completed);
+                return p.ManagerEmployeeId is { } managerId
+                    ? dto with { ManagerName = managers.GetValueOrDefault(managerId) }
+                    : dto;
+            }).ToList(),
+            paged.Page, paged.PageSize, paged.TotalCount);
+    }
+
+    public async Task<ProjectDto> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, id, ct);
+        return await MapProjectAsync(tenantId, project, ct);
+    }
+
+    public async Task<ProjectDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var code = request.Code.Trim();
+
+        if (await unitOfWork.Projects.ExistsAsync(p => p.TenantId == tenantId && p.Code.ToLower() == code.ToLower(), ct))
+            throw new ConflictException($"A project with code '{code}' already exists");
+
+        if (request.EndDate is { } end && end < request.StartDate)
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["endDate"] = ["End date cannot be earlier than the start date"]
+            });
+
+        await EnsureManagerAsync(tenantId, request.ManagerEmployeeId, ct);
+
+        var project = new Project
+        {
+            TenantId = tenantId,
+            Name = request.Name.Trim(),
+            Code = code,
+            ClientName = request.ClientName,
+            CustomerId = request.CustomerId,
+            Description = request.Description,
+            Priority = request.Priority,
+            ProjectType = string.IsNullOrWhiteSpace(request.ProjectType) ? "Fixed" : request.ProjectType.Trim(),
+            StartDate = request.StartDate,
+            EndDate = request.EndDate,
+            Status = ProjectStatus.Draft,
+            BudgetedHours = request.BudgetedHours,
+            BillableHoursBudget = request.BillableHoursBudget,
+            BudgetAmount = request.BudgetAmount,
+            HourlyRate = request.HourlyRate,
+            ManagerEmployeeId = request.ManagerEmployeeId,
+            DepartmentId = request.DepartmentId
+        };
+
+        await unitOfWork.Projects.AddAsync(project, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return await GetAsync(project.Id, ct);
+    }
+
+    public async Task<ProjectDto> UpdateAsync(Guid id, UpdateProjectRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, id, ct, tracked: true);
+
+        await EnsureManagerAsync(tenantId, request.ManagerEmployeeId, ct);
+
+        project.Name = request.Name.Trim();
+        project.ClientName = request.ClientName;
+        project.CustomerId = request.CustomerId;
+        project.Description = request.Description;
+        project.Priority = request.Priority;
+        project.ProjectType = string.IsNullOrWhiteSpace(request.ProjectType) ? project.ProjectType : request.ProjectType.Trim();
+        project.StartDate = request.StartDate;
+        project.EndDate = request.EndDate;
+        project.Status = request.Status;
+        project.BudgetedHours = request.BudgetedHours;
+        project.BillableHoursBudget = request.BillableHoursBudget;
+        project.BudgetAmount = request.BudgetAmount;
+        project.HourlyRate = request.HourlyRate;
+        project.ManagerEmployeeId = request.ManagerEmployeeId;
+        project.DepartmentId = request.DepartmentId;
+        project.UpdatedAt = clock.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
+    public async Task<OperationResult> DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, id, ct, tracked: true);
+
+        var tasks = await unitOfWork.Projects.Tasks.Query(false)
+            .Where(t => t.TenantId == tenantId && t.ProjectId == id)
+            .ToListAsync(ct);
+
+        if (tasks.Count > 0)
+            unitOfWork.Projects.Tasks.RemoveRange(tasks);
+
+        var members = await unitOfWork.Projects.Members.Query(false)
+            .Where(m => m.TenantId == tenantId && m.ProjectId == id)
+            .ToListAsync(ct);
+
+        if (members.Count > 0)
+            unitOfWork.Projects.Members.RemoveRange(members);
+
+        unitOfWork.Projects.Remove(project);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return OperationResult.Done("Project deleted");
+    }
+
+    // ------------------------------------------------------------ members
+
+    public async Task<IReadOnlyList<ProjectMemberDto>> GetMembersAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        var members = await unitOfWork.Projects.Members.Query()
+            .Where(m => m.TenantId == tenantId && m.ProjectId == projectId)
+            .Include(m => m.Employee)
+            .OrderBy(m => m.Role)
+            .ToListAsync(ct);
+
+        return members.Select(m => m.ToDto()).ToList();
+    }
+
+    public async Task<ProjectMemberDto> AddMemberAsync(
+        Guid projectId, AddProjectMemberRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        if (!await unitOfWork.Organization.ExistsAsync(
+                e => e.Id == request.EmployeeId && e.TenantId == tenantId, ct))
+            throw new NotFoundException("Employee not found");
+
+        if (await unitOfWork.Projects.Members.ExistsAsync(
+                m => m.TenantId == tenantId && m.ProjectId == projectId &&
+                     m.EmployeeId == request.EmployeeId && m.EndDate == null, ct))
+            throw new ConflictException("This employee is already a project member");
+
+        var member = new ProjectMember
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            EmployeeId = request.EmployeeId,
+            Role = string.IsNullOrWhiteSpace(request.Role) ? "Member" : request.Role.Trim(),
+            AllocatedHours = request.AllocatedHours,
+            StartDate = request.StartDate ?? clock.Today,
+            EndDate = request.EndDate
+        };
+
+        await unitOfWork.Projects.Members.AddAsync(member, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        member.Employee = await unitOfWork.Organization.Query().FirstAsync(e => e.Id == member.EmployeeId, ct);
+        return member.ToDto();
+    }
+
+    public async Task<ProjectMemberDto> UpdateMemberAsync(
+        Guid projectId, Guid memberId, UpdateProjectMemberRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var member = await unitOfWork.Projects.Members.Query(false)
+            .FirstOrDefaultAsync(m => m.Id == memberId && m.TenantId == tenantId && m.ProjectId == projectId, ct)
+            ?? throw new NotFoundException("Project member not found");
+
+        if (!string.IsNullOrWhiteSpace(request.Role))
+            member.Role = request.Role.Trim();
+
+        if (request.AllocatedHours is { } hours)
+            member.AllocatedHours = hours;
+
+        member.EndDate = request.EndDate;
+        member.UpdatedAt = clock.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+
+        member.Employee = await unitOfWork.Organization.Query().FirstAsync(e => e.Id == member.EmployeeId, ct);
+        return member.ToDto();
+    }
+
+    public async Task<OperationResult> RemoveMemberAsync(Guid projectId, Guid memberId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var member = await unitOfWork.Projects.Members.Query(false)
+            .FirstOrDefaultAsync(m => m.Id == memberId && m.TenantId == tenantId && m.ProjectId == projectId, ct)
+            ?? throw new NotFoundException("Project member not found");
+
+        unitOfWork.Projects.Members.Remove(member);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return OperationResult.Done("Project member removed");
+    }
+
+    // ------------------------------------------------------------ tasks
+
+    public async Task<PagedResult<TaskDto>> GetTasksAsync(Guid? projectId, PageQuery query, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+
+        var tasks = unitOfWork.Projects.Tasks.Query()
+            .Where(t => t.TenantId == tenantId)
+            .Include(t => t.Project)
+            .AsQueryable();
+
+        if (projectId is { } filterProjectId)
+            tasks = tasks.Where(t => t.ProjectId == filterProjectId);
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim().ToLowerInvariant();
+            tasks = tasks.Where(t => t.Title.ToLower().Contains(term));
+        }
+
+        var paged = await tasks
+            .OrderByDescending(t => t.CreatedAt)
+            .ToPagedResultAsync(query.Page, query.PageSize, ct);
+
+        var names = await EmployeeNamesAsync(
+            paged.Items.Where(t => t.AssignedToEmployeeId.HasValue).Select(t => t.AssignedToEmployeeId!.Value), ct);
+
+        return new PagedResult<TaskDto>(
+            paged.Items.Select(t => MapTask(t, names)).ToList(),
+            paged.Page, paged.PageSize, paged.TotalCount);
+    }
+
+    public async Task<TaskDto> GetTaskAsync(Guid id, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+
+        var task = await unitOfWork.Projects.Tasks.Query()
+            .Where(t => t.Id == id && t.TenantId == tenantId)
+            .Include(t => t.Project)
+            .FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException("Task not found");
+
+        var names = await EmployeeNamesAsync(
+            task.AssignedToEmployeeId is { } assignee ? [assignee] : [], ct);
+
+        return MapTask(task, names);
+    }
+
+    public async Task<TaskDto> CreateTaskAsync(Guid projectId, CreateTaskRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        if (request.ParentTaskId is { } parentId &&
+            !await unitOfWork.Projects.Tasks.ExistsAsync(t => t.Id == parentId && t.ProjectId == projectId, ct))
+            throw new NotFoundException("Parent task not found");
+
+        await EnsureManagerAsync(tenantId, request.AssignedToEmployeeId, ct);
+
+        var task = new TaskItem
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            ParentTaskId = request.ParentTaskId,
+            Title = request.Title.Trim(),
+            Description = request.Description,
+            Status = request.Status,
+            Priority = request.Priority,
+            EstimatedHours = request.EstimatedHours,
+            AssignedToEmployeeId = request.AssignedToEmployeeId,
+            DueDate = request.DueDate,
+            CompletedAt = request.Status == TaskItemStatus.Done ? clock.UtcNow : null
+        };
+
+        await unitOfWork.Projects.Tasks.AddAsync(task, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return await GetTaskAsync(task.Id, ct);
+    }
+
+    public async Task<TaskDto> UpdateTaskAsync(Guid id, UpdateTaskRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var task = await FindTaskAsync(tenantId, id, ct);
+
+        await EnsureManagerAsync(tenantId, request.AssignedToEmployeeId, ct);
+
+        task.Title = request.Title.Trim();
+        task.Description = request.Description;
+        task.Priority = request.Priority;
+        task.EstimatedHours = request.EstimatedHours;
+        task.ActualHours = request.ActualHours;
+        task.AssignedToEmployeeId = request.AssignedToEmployeeId;
+        task.DueDate = request.DueDate;
+        task.UpdatedAt = clock.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return await GetTaskAsync(id, ct);
+    }
+
+    public async Task<TaskDto> UpdateTaskStatusAsync(Guid id, UpdateTaskStatusRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var task = await FindTaskAsync(tenantId, id, ct);
+
+        task.Status = request.Status;
+        task.CompletedAt = request.Status == TaskItemStatus.Done ? clock.UtcNow : null;
+        task.UpdatedAt = clock.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return await GetTaskAsync(id, ct);
+    }
+
+    public async Task<OperationResult> DeleteTaskAsync(Guid id, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var task = await FindTaskAsync(tenantId, id, ct);
+
+        if (await unitOfWork.Projects.Tasks.ExistsAsync(t => t.ParentTaskId == id, ct))
+            throw new BusinessRuleException("Delete child tasks first");
+
+        unitOfWork.Projects.Tasks.Remove(task);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return OperationResult.Done("Task deleted");
+    }
+
+    // ------------------------------------------------------------ time logs
+
+    public async Task<IReadOnlyList<TimeLogDto>> GetTimeLogsAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        var logs = await unitOfWork.Projects.TimeLogs.Query()
+            .Where(l => l.TenantId == tenantId && l.ProjectId == projectId)
+            .Include(l => l.Employee)
+            .OrderByDescending(l => l.Date)
+            .ToListAsync(ct);
+
+        return logs.Select(l => l.ToDto()).ToList();
+    }
+
+    public async Task<TimeLogDto> AddTimeLogAsync(
+        Guid projectId, CreateTimeLogRequest request, Guid? employeeId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        var resolvedEmployeeId = await unitOfWork.ResolveEmployeeAsync(currentUser, employeeId, ct);
+
+        if (request.Hours <= 0)
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["hours"] = ["Hours must be greater than zero"]
+            });
+
+        if (request.TaskId is { } taskId &&
+            !await unitOfWork.Projects.Tasks.ExistsAsync(t => t.Id == taskId && t.ProjectId == projectId, ct))
+            throw new NotFoundException("Task not found in this project");
+
+        var log = new TimeLog
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            TaskId = request.TaskId,
+            EmployeeId = resolvedEmployeeId,
+            Date = request.Date,
+            Hours = request.Hours,
+            Billable = request.Billable,
+            Description = request.Description
+        };
+
+        await unitOfWork.Projects.TimeLogs.AddAsync(log, ct);
+
+        if (request.TaskId is { } linkedTaskId)
+        {
+            var task = await unitOfWork.Projects.Tasks.Query(false)
+                .FirstOrDefaultAsync(t => t.Id == linkedTaskId, ct);
+
+            if (task is not null)
+            {
+                task.ActualHours += request.Hours;
+                task.UpdatedAt = clock.UtcNow;
+            }
+        }
+
+        await unitOfWork.SaveChangesAsync(ct);
+
+        log.Employee = await unitOfWork.Organization.Query().FirstAsync(e => e.Id == resolvedEmployeeId, ct);
+        return log.ToDto();
+    }
+
+    // ------------------------------------------------------------ budget adjustments
+
+    public async Task<IReadOnlyList<BudgetAdjustmentDto>> GetBudgetAdjustmentsAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        var adjustments = await unitOfWork.Projects.BudgetAdjustments.Query()
+            .Where(b => b.TenantId == tenantId && b.ProjectId == projectId)
+            .OrderByDescending(b => b.CreatedAt)
+            .ToListAsync(ct);
+
+        var names = await EmployeeNamesAsync(adjustments.Select(b => b.RequestedByEmployeeId), ct);
+
+        return adjustments
+            .Select(b => b.ToDto(names.GetValueOrDefault(b.RequestedByEmployeeId) ?? string.Empty))
+            .ToList();
+    }
+
+    public async Task<BudgetAdjustmentDto> CreateBudgetAdjustmentAsync(
+        Guid projectId, CreateBudgetAdjustmentRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+
+        var requesterId = await unitOfWork.ResolveEmployeeAsync(currentUser, null, ct);
+
+        var adjustment = new ProjectBudgetAdjustment
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            Title = request.Title.Trim(),
+            Description = request.Description,
+            RequestedByEmployeeId = requesterId,
+            HoursDelta = request.HoursDelta,
+            AmountDelta = request.AmountDelta,
+            Status = RequestDecision.Pending
+        };
+
+        await unitOfWork.Projects.BudgetAdjustments.AddAsync(adjustment, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        var name = await EmployeeNameAsync(requesterId, ct);
+        return adjustment.ToDto(name);
+    }
+
+    public async Task<BudgetAdjustmentDto> ReviewBudgetAdjustmentAsync(
+        Guid id, ReviewBudgetAdjustmentRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+
+        var adjustment = await unitOfWork.Projects.BudgetAdjustments.Query(false)
+            .FirstOrDefaultAsync(b => b.Id == id && b.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Budget adjustment not found");
+
+        if (adjustment.Status != RequestDecision.Pending)
+            throw new BusinessRuleException("This adjustment has already been reviewed");
+
+        var decision = (request.Decision ?? string.Empty).Trim().ToLowerInvariant();
+        if (decision is not ("approve" or "approved" or "reject" or "rejected"))
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["decision"] = ["Decision must be 'approve' or 'reject'"]
+            });
+
+        var approved = decision.StartsWith("approve");
+        adjustment.Status = approved ? RequestDecision.Approved : RequestDecision.Rejected;
+        adjustment.Comments = request.Comments;
+        adjustment.UpdatedAt = clock.UtcNow;
+
+        if (approved)
+        {
+            var project = await unitOfWork.Projects.Query(false)
+                .FirstOrDefaultAsync(p => p.Id == adjustment.ProjectId, ct);
+
+            if (project is not null)
+            {
+                project.BudgetedHours += adjustment.HoursDelta;
+                project.BudgetAmount = (project.BudgetAmount ?? 0) + adjustment.AmountDelta;
+                project.UpdatedAt = clock.UtcNow;
+            }
+
+            adjustment.ApprovedAt = clock.UtcNow;
+            adjustment.ApprovedByEmployeeId = await unitOfWork.ResolveEmployeeAsync(currentUser, null, ct);
+        }
+
+        await unitOfWork.SaveChangesAsync(ct);
+
+        var name = await EmployeeNameAsync(adjustment.RequestedByEmployeeId, ct);
+        return adjustment.ToDto(name);
+    }
+
+    // ------------------------------------------------------------ board
+
+    public async Task<ProjectBoardDto> GetBoardAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, projectId, ct);
+
+        var tasks = await unitOfWork.Projects.Tasks.Query()
+            .Where(t => t.TenantId == tenantId && t.ProjectId == projectId)
+            .Include(t => t.Project)
+            .OrderBy(t => t.Priority)
+            .ToListAsync(ct);
+
+        var names = await EmployeeNamesAsync(
+            tasks.Where(t => t.AssignedToEmployeeId.HasValue).Select(t => t.AssignedToEmployeeId!.Value), ct);
+
+        var columns = Enum.GetValues<TaskItemStatus>()
+            .Select(status => new TaskColumnDto(
+                status.ToString(),
+                tasks.Where(t => t.Status == status).Select(t => MapTask(t, names)).ToList()))
+            .ToList();
+
+        return new ProjectBoardDto(project.Id, project.Name, columns);
+    }
+
+    // ------------------------------------------------------------ helpers
+
+    private static TaskDto MapTask(TaskItem task, IReadOnlyDictionary<Guid, string> names)
+    {
+        var dto = task.ToDto();
+        return task.AssignedToEmployeeId is { } assignee
+            ? dto with { AssigneeName = names.GetValueOrDefault(assignee) }
+            : dto;
+    }
+
+    private async Task<ProjectDto> MapProjectAsync(Guid tenantId, Project project, CancellationToken ct)
+    {
+        var stats = await ProjectStatsAsync(tenantId, [project.Id], ct);
+        var stat = stats.GetValueOrDefault(project.Id);
+        var dto = project.ToDto(stat.Members, stat.Tasks, stat.Completed);
+
+        return project.ManagerEmployeeId is { } managerId
+            ? dto with { ManagerName = await EmployeeNameAsync(managerId, ct) }
+            : dto;
+    }
+
+    private async Task<Dictionary<Guid, ProjectStat>> ProjectStatsAsync(
+        Guid tenantId, IEnumerable<Guid> projectIds, CancellationToken ct)
+    {
+        var distinct = projectIds.Distinct().ToList();
+        if (distinct.Count == 0)
+            return [];
+
+        var members = await unitOfWork.Projects.Members.Query()
+            .Where(m => m.TenantId == tenantId && distinct.Contains(m.ProjectId))
+            .GroupBy(m => m.ProjectId)
+            .Select(g => new { ProjectId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.ProjectId, x => x.Count, ct);
+
+        var tasks = await unitOfWork.Projects.Tasks.Query()
+            .Where(t => t.TenantId == tenantId && distinct.Contains(t.ProjectId))
+            .GroupBy(t => t.ProjectId)
+            .Select(g => new
+            {
+                ProjectId = g.Key,
+                Count = g.Count(),
+                Completed = g.Count(t => t.Status == TaskItemStatus.Done)
+            })
+            .ToDictionaryAsync(x => x.ProjectId, x => new ProjectStat(0, x.Count, x.Completed), ct);
+
+        return distinct.ToDictionary(
+            id => id,
+            id => new ProjectStat(
+                members.GetValueOrDefault(id),
+                tasks.GetValueOrDefault(id).Tasks,
+                tasks.GetValueOrDefault(id).Completed));
+    }
+
+    private async Task<Project> FindProjectAsync(Guid tenantId, Guid id, CancellationToken ct, bool tracked = false)
+    {
+        var query = tracked ? unitOfWork.Projects.Query(false) : unitOfWork.Projects.Query();
+
+        return await query.FirstOrDefaultAsync(p => p.Id == id && p.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Project not found");
+    }
+
+    private async Task<TaskItem> FindTaskAsync(Guid tenantId, Guid id, CancellationToken ct) =>
+        await unitOfWork.Projects.Tasks.Query(false)
+            .FirstOrDefaultAsync(t => t.Id == id && t.TenantId == tenantId, ct)
+        ?? throw new NotFoundException("Task not found");
+
+    private async Task<Dictionary<Guid, string>> EmployeeNamesAsync(IEnumerable<Guid> ids, CancellationToken ct)
+    {
+        var distinct = ids.Distinct().ToList();
+        if (distinct.Count == 0)
+            return [];
+
+        return await unitOfWork.Organization.Query()
+            .Where(e => distinct.Contains(e.Id))
+            .Select(e => new { e.Id, e.FirstName, e.LastName })
+            .ToDictionaryAsync(e => e.Id, e => (e.FirstName + " " + e.LastName).Trim(), ct);
+    }
+
+    private async Task<string> EmployeeNameAsync(Guid employeeId, CancellationToken ct)
+    {
+        var names = await EmployeeNamesAsync([employeeId], ct);
+        return names.GetValueOrDefault(employeeId) ?? string.Empty;
+    }
+
+    private async Task EnsureManagerAsync(Guid tenantId, Guid? employeeId, CancellationToken ct)
+    {
+        if (employeeId is not { } id)
+            return;
+
+        if (!await unitOfWork.Organization.ExistsAsync(e => e.Id == id && e.TenantId == tenantId, ct))
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["employeeId"] = ["Employee was not found in this workspace"]
+            });
+    }
+
+    private readonly record struct ProjectStat(int Members, int Tasks, int Completed);
+}

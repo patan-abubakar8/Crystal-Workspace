@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CrystalSpace.Domain</RootNamespace>
+    <AssemblyName>CrystalSpace.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>
