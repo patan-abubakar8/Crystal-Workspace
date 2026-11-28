@@ -1,4 +1,5 @@
-import { store } from '@tanstack/react-store'
+import { createStore } from '@tanstack/store'
+import { useStore } from '@tanstack/react-store'
 import { authApi } from '../modules/auth/api/authApi'
 import { queryClient } from '../core/api/queryClient'
 import { queryKeys } from '../core/api/queryClient'
@@ -13,7 +14,7 @@ interface AuthState {
   isLoading: boolean
 }
 
-export const authStore = store<AuthState>({
+export const authStore = createStore<AuthState>({
   initialState: {
     token: typeof window !== 'undefined' ? localStorage.getItem(APP_CONFIG.AUTH_TOKEN_KEY) : null,
     user: null,
@@ -37,23 +38,6 @@ export const authStore = store<AuthState>({
     setLoading: (state, isLoading: boolean) => {
       state.isLoading = isLoading
     },
-    login: async (state, credentials: LoginCredentials) => {
-      state.isLoading = true
-      try {
-        const session = await authApi.login(credentials)
-        state.token = session.access_token
-        state.user = session.user
-        state.isAuthenticated = true
-        state.isLoading = false
-        localStorage.setItem(APP_CONFIG.AUTH_TOKEN_KEY, session.access_token)
-        queryClient.setQueryData(queryKeys.auth.profile, { user: session.user })
-        identifyAnalyticsUser(session.user, { role: session.user.role, method: 'password' })
-        captureAnalyticsEvent('user_signed_in', { role: session.user.role, method: 'password' })
-      } catch (err: any) {
-        state.isLoading = false
-        throw err
-      }
-    },
     logout: (state) => {
       state.token = null
       state.user = null
@@ -64,20 +48,12 @@ export const authStore = store<AuthState>({
       resetAnalyticsUser()
       captureAnalyticsEvent('user_signed_out')
     },
-    demoLogin: async (state, role: 'SuperAdmin' | 'HR') => {
-      state.isLoading = true
-      try {
-        if (role === 'SuperAdmin') {
-          await authStore.actions.login({ email: 'superadmin@organize.com', password: 'Admin@123' })
-        } else {
-          await authStore.actions.login({ email: 'hr@organize.com', password: 'HR@123' })
-        }
-      } catch (err) {
-        state.isLoading = false
-        throw err
-      }
-    },
   },
 })
 
-export const useAuthStore = authStore.useStore
+export const useAuthStore = <T>(selector: (state: AuthState) => T): T => {
+  return useStore(authStore, selector)
+}
+
+// Action shortcuts for use in components
+export const authStoreActions = authStore.actions
