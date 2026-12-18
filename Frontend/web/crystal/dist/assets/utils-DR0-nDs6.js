@@ -1,0 +1,1 @@
+import{I as e,L as t}from"./index-CN50QwvL.js";function n(...n){return e(t(n))}export{n as t};

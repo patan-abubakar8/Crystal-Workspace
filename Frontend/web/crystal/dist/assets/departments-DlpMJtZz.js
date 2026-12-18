@@ -1,0 +1,1 @@
+import{r as e}from"./departments-f7CfhYFI.js";var t=e;export{t as component};

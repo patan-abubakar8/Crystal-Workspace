@@ -1,0 +1,1 @@
+import{t as e}from"./departments-f7CfhYFI.js";import{n as t}from"./index-CN50QwvL.js";import{n}from"./createLucideIcon-Bv6RX5wD.js";var r=n();function i(){let{departmentId:n}=t.useParams();return(0,r.jsx)(e,{departmentId:n})}export{i as component};

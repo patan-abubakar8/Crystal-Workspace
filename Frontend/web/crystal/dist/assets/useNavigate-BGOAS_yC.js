@@ -1,0 +1,1 @@
+import{i as e}from"./link-D9Enw8Gf.js";import{a as t,r as n}from"./createLucideIcon-Bv6RX5wD.js";var r=t(n(),1);function i(t){let n=e();return r.useCallback(e=>n.navigate({...e,from:e.from??t?.from}),[t?.from,n])}export{i as t};
