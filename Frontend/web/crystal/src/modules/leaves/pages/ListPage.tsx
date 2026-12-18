@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarPlus, Check, X } from 'lucide-react'
 import {
@@ -70,9 +70,9 @@ const STATUS_VARIANT: Record<
 }
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString()
+  return Number.isNaN(parsed.getTime()) ? 'â€”' : parsed.toLocaleDateString()
 }
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
@@ -182,8 +182,8 @@ export default function LeavesListPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Leaves</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Leaves</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Balances, requests and approvals for your workspace.
             </p>
           </div>
@@ -209,7 +209,7 @@ export default function LeavesListPage() {
                     <p className="text-xs text-text-sub">{balance.leaveTypeName}</p>
                     <Badge variant="outline">{balance.year}</Badge>
                   </div>
-                  <p className="mt-1 text-xl font-semibold text-text-strong">
+                  <p className="mt-1 text-xs font-semibold text-text-strong">
                     {balance.availableDays}
                     <span className="ml-1 text-xs font-normal text-text-soft">days left</span>
                   </p>
@@ -232,7 +232,7 @@ export default function LeavesListPage() {
 
           {(balances ?? []).length === 0 ? (
             <Card className="sm:col-span-2 xl:col-span-4">
-              <CardContent className="p-5 text-sm text-text-soft">
+              <CardContent className="p-5 text-xs text-text-soft">
                 No leave balances allocated for this year.
               </CardContent>
             </Card>
@@ -268,17 +268,17 @@ export default function LeavesListPage() {
         {tab === 'mine' || !canApprove ? (
           <Card>
             <div className="border-b border-border px-5 py-3">
-              <h2 className="text-sm font-semibold text-text-strong">My leave requests</h2>
+              <h2 className="text-xs font-semibold text-text-strong">My leave requests</h2>
             </div>
             <ul className="divide-y divide-border">
               {(mine ?? []).map((request) => (
                 <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div>
-                    <p className="text-sm font-medium text-text-strong">
+                    <p className="text-xs font-medium text-text-strong">
                       {request.leaveTypeName}
                     </p>
                     <p className="text-[11px] text-text-sub">
-                      {formatDate(request.startDate)} → {formatDate(request.endDate)} ·{' '}
+                      {formatDate(request.startDate)} â†’ {formatDate(request.endDate)} Â·{' '}
                       {request.totalDays} day{request.totalDays === 1 ? '' : 's'}
                     </p>
                     <p className="mt-1 max-w-xl text-xs text-text-sub">{request.reason}</p>
@@ -295,7 +295,7 @@ export default function LeavesListPage() {
               ))}
 
               {(mine ?? []).length === 0 ? (
-                <li className="p-8 text-center text-sm text-text-soft">
+                <li className="p-8 text-center text-xs text-text-soft">
                   You have not requested any leave yet.
                 </li>
               ) : null}
@@ -304,17 +304,17 @@ export default function LeavesListPage() {
         ) : (
           <Card>
             <div className="border-b border-border px-5 py-3">
-              <h2 className="text-sm font-semibold text-text-strong">Pending approvals</h2>
+              <h2 className="text-xs font-semibold text-text-strong">Pending approvals</h2>
             </div>
             <ul className="divide-y divide-border">
               {(pending?.items ?? []).map((request) => (
                 <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div>
-                    <p className="text-sm font-medium text-text-strong">
-                      {request.employeeName} · {request.leaveTypeName}
+                    <p className="text-xs font-medium text-text-strong">
+                      {request.employeeName} Â· {request.leaveTypeName}
                     </p>
                     <p className="text-[11px] text-text-sub">
-                      {formatDate(request.startDate)} → {formatDate(request.endDate)} ·{' '}
+                      {formatDate(request.startDate)} â†’ {formatDate(request.endDate)} Â·{' '}
                       {request.totalDays} day{request.totalDays === 1 ? '' : 's'}
                     </p>
                     <p className="mt-1 max-w-xl text-xs text-text-sub">{request.reason}</p>
@@ -342,7 +342,7 @@ export default function LeavesListPage() {
               ))}
 
               {!isPendingLoading && (pending?.items?.length ?? 0) === 0 ? (
-                <li className="p-8 text-center text-sm text-text-soft">
+                <li className="p-8 text-center text-xs text-text-soft">
                   No leave requests are waiting for approval.
                 </li>
               ) : null}
@@ -378,7 +378,7 @@ export default function LeavesListPage() {
               <Label htmlFor="leaveType">Leave type *</Label>
               <select
                 id="leaveType"
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={form.leaveTypeId}
                 onChange={(event) => setForm({ ...form, leaveTypeId: event.target.value })}
               >
@@ -424,7 +424,7 @@ export default function LeavesListPage() {
               <textarea
                 id="reason"
                 rows={3}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={form.reason}
                 onChange={(event) => setForm({ ...form, reason: event.target.value })}
               />
@@ -440,7 +440,7 @@ export default function LeavesListPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={!canSubmit || apply.isPending}>
-                {apply.isPending ? 'Submitting…' : 'Submit request'}
+                {apply.isPending ? 'Submittingâ€¦' : 'Submit request'}
               </Button>
             </DialogFooter>
           </form>
@@ -449,3 +449,7 @@ export default function LeavesListPage() {
     </div>
   )
 }
+
+
+
+

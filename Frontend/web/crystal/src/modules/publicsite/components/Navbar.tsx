@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+﻿import { Link } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
 import { useState, useEffect } from 'react'
 
@@ -27,8 +27,8 @@ export function Navbar() {
                 {/* Nav Container with rounded corners */}
                 <div className="bg-[#0D0F14]/95 backdrop-blur-md border border-[#2A2D3A] rounded-2xl px-6 py-3 flex items-center justify-between">
                     {/* Logo */}
-                    <Link to="/" className="flex items-center gap-2 font-bold text-lg text-white flex-shrink-0">
-                        <span className="text-xl gradient-text">◈</span>
+                    <Link to="/" className="flex items-center gap-2 font-bold text-xs text-white flex-shrink-0">
+                        <span className="text-xs gradient-text">â—ˆ</span>
                         Crystal<span className="gradient-text">Workspace</span>
                     </Link>
 
@@ -38,7 +38,7 @@ export function Navbar() {
                             <a
                                 key={link.label}
                                 href={link.href}
-                                className="text-sm font-medium text-[#9EA3B5] hover:text-white transition-colors"
+                                className="text-xs font-medium text-[#9EA3B5] hover:text-white transition-colors"
                             >
                                 {link.label}
                             </a>
@@ -47,12 +47,12 @@ export function Navbar() {
 
                     {/* Desktop CTA */}
                     <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-                        <Link to="/login" className="text-sm font-medium px-5 py-2 text-white border border-[#10B981] rounded-lg hover:bg-[#10B981]/10 transition-colors">
+                        <Link to="/login" className="text-xs font-medium px-5 py-2 text-white border border-[#10B981] rounded-lg hover:bg-[#10B981]/10 transition-colors">
                             Sign In
                         </Link>
                         <a
                             href="/register"
-                            className="px-5 py-2 bg-[#10B981] text-white text-sm font-medium rounded-lg hover:bg-[#059669] transition-colors"
+                            className="px-5 py-2 bg-[#10B981] text-white text-xs font-medium rounded-lg hover:bg-[#059669] transition-colors"
                         >
                             Get Started
                         </a>
@@ -75,20 +75,20 @@ export function Navbar() {
                                 <a
                                     key={link.label}
                                     href={link.href}
-                                    className="px-3 py-2 text-sm font-medium text-[#9EA3B5] hover:text-white"
+                                    className="px-3 py-2 text-xs font-medium text-[#9EA3B5] hover:text-white"
                                     onClick={() => setMenuOpen(false)}
                                 >
                                     {link.label}
                                 </a>
                             ))}
                             <div className="border-t border-[#2A2D3A] pt-3 flex flex-col gap-3 mt-2">
-                                <Link to="/login" className="px-5 py-2 text-sm font-medium text-white border border-[#10B981] rounded-lg hover:bg-[#10B981]/10 transition-colors text-center">
+                                <Link to="/login" className="px-5 py-2 text-xs font-medium text-white border border-[#10B981] rounded-lg hover:bg-[#10B981]/10 transition-colors text-center">
                                     Sign In
                                 </Link>
                                 <a
                                     href="/register"
                                     onClick={() => setMenuOpen(false)}
-                                    className="px-5 py-2 bg-[#10B981] text-white text-sm font-medium rounded-lg hover:bg-[#059669] transition-colors text-center"
+                                    className="px-5 py-2 bg-[#10B981] text-white text-xs font-medium rounded-lg hover:bg-[#059669] transition-colors text-center"
                                 >
                                     Get Started
                                 </a>
@@ -100,4 +100,7 @@ export function Navbar() {
         </div>
     )
 }
+
+
+
 

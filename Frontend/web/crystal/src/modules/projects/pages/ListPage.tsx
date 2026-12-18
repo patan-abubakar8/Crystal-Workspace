@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, FolderKanban, Plus, Search, Users } from 'lucide-react'
 import {
@@ -107,9 +107,9 @@ const PRIORITY_VARIANT: Record<string, 'muted' | 'info' | 'warning' | 'destructi
 const labelize = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2')
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString()
+  return Number.isNaN(parsed.getTime()) ? 'â€”' : parsed.toLocaleDateString()
 }
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
@@ -219,8 +219,8 @@ export default function ProjectsListPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Projects</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Projects</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Delivery portfolio, budgets and task progress across the workspace.
             </p>
           </div>
@@ -239,13 +239,13 @@ export default function ProjectsListPage() {
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-soft" />
                 <Input
                   className="pl-9"
-                  placeholder="Search by name, code or client…"
+                  placeholder="Search by name, code or clientâ€¦"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
               <p className="text-xs text-text-sub">
-                {isLoading ? 'Loading…' : `${projects?.totalCount ?? 0} projects`}
+                {isLoading ? 'Loadingâ€¦' : `${projects?.totalCount ?? 0} projects`}
               </p>
             </div>
           </CardContent>
@@ -261,12 +261,12 @@ export default function ProjectsListPage() {
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-text-strong">
+                      <p className="truncate text-xs font-semibold text-text-strong">
                         {project.name}
                       </p>
                       <p className="text-[11px] text-text-soft">
                         {project.code}
-                        {project.clientName ? ` · ${project.clientName}` : ''}
+                        {project.clientName ? ` Â· ${project.clientName}` : ''}
                       </p>
                     </div>
                     <Badge variant={STATUS_VARIANT[project.status] ?? 'muted'}>
@@ -324,7 +324,7 @@ export default function ProjectsListPage() {
           <Card>
             <CardContent className="flex flex-col items-center gap-2 p-10 text-center">
               <FolderKanban className="size-6 text-text-soft" />
-              <p className="text-sm text-text-sub">No projects match the current search.</p>
+              <p className="text-xs text-text-sub">No projects match the current search.</p>
             </CardContent>
           </Card>
         ) : null}
@@ -360,7 +360,7 @@ export default function ProjectsListPage() {
           <DialogHeader>
             <DialogTitle>{detail?.name ?? 'Project'}</DialogTitle>
             <DialogDescription>
-              {detail ? `${detail.code} · ${labelize(detail.status)} · ${detail.projectType}` : ''}
+              {detail ? `${detail.code} Â· ${labelize(detail.status)} Â· ${detail.projectType}` : ''}
             </DialogDescription>
           </DialogHeader>
 
@@ -369,7 +369,7 @@ export default function ProjectsListPage() {
               <>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
-                    { label: 'Manager', value: detail.managerName ?? '—' },
+                    { label: 'Manager', value: detail.managerName ?? 'â€”' },
                     { label: 'Members', value: String(detail.memberCount) },
                     { label: 'Budgeted hours', value: `${detail.budgetedHours}h` },
                     { label: 'Billed hours', value: `${detail.billableHoursBudget}h` },
@@ -378,26 +378,26 @@ export default function ProjectsListPage() {
                     { label: 'Priority', value: detail.priority },
                     {
                       label: 'Budget',
-                      value: detail.budgetAmount != null ? `$${detail.budgetAmount}` : '—',
+                      value: detail.budgetAmount != null ? `$${detail.budgetAmount}` : 'â€”',
                     },
                   ].map((item) => (
                     <div key={item.label}>
                       <p className="text-[10px] uppercase tracking-wide text-text-soft">
                         {item.label}
                       </p>
-                      <p className="truncate text-sm text-text-strong">{item.value}</p>
+                      <p className="truncate text-xs text-text-strong">{item.value}</p>
                     </div>
                   ))}
                 </div>
 
                 {detail.description ? (
-                  <p className="text-sm text-text-sub">{detail.description}</p>
+                  <p className="text-xs text-text-sub">{detail.description}</p>
                 ) : null}
 
                 <Separator />
 
                 <div>
-                  <h3 className="mb-2 text-sm font-semibold text-text-strong">Team</h3>
+                  <h3 className="mb-2 text-xs font-semibold text-text-strong">Team</h3>
                   {(members ?? []).length > 0 ? (
                     <ul className="flex flex-wrap gap-2">
                       {(members ?? []).map((member) => (
@@ -408,19 +408,19 @@ export default function ProjectsListPage() {
                           <span className="font-medium text-text-strong">
                             {member.employeeName}
                           </span>{' '}
-                          · {member.role} · {member.allocatedHours}h
+                          Â· {member.role} Â· {member.allocatedHours}h
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-text-soft">No team members assigned.</p>
+                    <p className="text-xs text-text-soft">No team members assigned.</p>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="mb-2 text-sm font-semibold text-text-strong">Task board</h3>
+                  <h3 className="mb-2 text-xs font-semibold text-text-strong">Task board</h3>
                   {isBoardLoading ? (
-                    <p className="text-sm text-text-soft">Loading board…</p>
+                    <p className="text-xs text-text-soft">Loading boardâ€¦</p>
                   ) : (
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                       {(board?.columns ?? []).map((column) => (
@@ -453,7 +453,7 @@ export default function ProjectsListPage() {
                 </div>
               </>
             ) : (
-              <p className="py-6 text-center text-sm text-text-soft">Loading project…</p>
+              <p className="py-6 text-center text-xs text-text-soft">Loading projectâ€¦</p>
             )}
           </div>
         </DialogContent>
@@ -512,14 +512,14 @@ export default function ProjectsListPage() {
                   id="projectType"
                   value={form.projectType}
                   onChange={(event) => setForm({ ...form, projectType: event.target.value })}
-                  placeholder="Fixed, Retainer, Internal…"
+                  placeholder="Fixed, Retainer, Internalâ€¦"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="priority">Priority</Label>
                 <select
                   id="priority"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.priority}
                   onChange={(event) => setForm({ ...form, priority: event.target.value })}
                 >
@@ -534,7 +534,7 @@ export default function ProjectsListPage() {
                 <Label htmlFor="manager">Manager</Label>
                 <select
                   id="manager"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.managerEmployeeId}
                   onChange={(event) => setForm({ ...form, managerEmployeeId: event.target.value })}
                 >
@@ -593,7 +593,7 @@ export default function ProjectsListPage() {
               <textarea
                 id="description"
                 rows={3}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
               />
@@ -609,7 +609,7 @@ export default function ProjectsListPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={!canSubmit || createProject.isPending}>
-                {createProject.isPending ? 'Creating…' : 'Create project'}
+                {createProject.isPending ? 'Creatingâ€¦' : 'Create project'}
               </Button>
             </DialogFooter>
           </form>
@@ -618,3 +618,7 @@ export default function ProjectsListPage() {
     </div>
   )
 }
+
+
+
+

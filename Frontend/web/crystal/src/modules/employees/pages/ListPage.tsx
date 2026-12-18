@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Search, UserRound, Users } from 'lucide-react'
 import {
@@ -100,9 +100,9 @@ const STATUS_VARIANT: Record<
 const labelize = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2')
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString()
+  return Number.isNaN(parsed.getTime()) ? 'â€”' : parsed.toLocaleDateString()
 }
 
 const initials = (name: string) =>
@@ -133,7 +133,7 @@ function DetailRow({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <p className="text-[11px] uppercase tracking-wide text-text-soft">{label}</p>
-      <p className="text-sm text-text-strong">{value || '—'}</p>
+      <p className="text-xs text-text-strong">{value || 'â€”'}</p>
     </div>
   )
 }
@@ -248,8 +248,8 @@ export default function EmployeesListPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Employees</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Employees</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Browse the employee directory, filter by department and keep records up to date.
             </p>
           </div>
@@ -268,14 +268,14 @@ export default function EmployeesListPage() {
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-soft" />
                 <Input
                   className="pl-9"
-                  placeholder="Search by name, email or employee code…"
+                  placeholder="Search by name, email or employee codeâ€¦"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
 
               <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={departmentId}
                 onChange={(event) => {
                   setDepartmentId(event.target.value)
@@ -291,7 +291,7 @@ export default function EmployeesListPage() {
               </select>
 
               <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={status}
                 onChange={(event) => {
                   setStatus(event.target.value)
@@ -307,7 +307,7 @@ export default function EmployeesListPage() {
               </select>
 
               <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={pageSize}
                 onChange={(event) => {
                   setPageSize(Number(event.target.value))
@@ -326,14 +326,14 @@ export default function EmployeesListPage() {
 
         <Card>
           <div className="flex items-center justify-between border-b border-border px-5 py-3">
-            <div className="flex items-center gap-2 text-sm text-text-sub">
+            <div className="flex items-center gap-2 text-xs text-text-sub">
               <Users className="size-4" />
-              {isLoading ? 'Loading employees…' : `${totalCount} employees`}
+              {isLoading ? 'Loading employeesâ€¦' : `${totalCount} employees`}
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
+            <table className="w-full min-w-[820px] text-left text-xs">
               <thead>
                 <tr className="border-b border-border text-[11px] uppercase tracking-wide text-text-soft">
                   <th className="px-5 py-3 font-semibold">Employee</th>
@@ -365,8 +365,8 @@ export default function EmployeesListPage() {
                       </div>
                     </td>
                     <td className="px-5 py-3 text-text-sub">{employee.email}</td>
-                    <td className="px-5 py-3 text-text-sub">{employee.departmentName ?? '—'}</td>
-                    <td className="px-5 py-3 text-text-sub">{employee.designationTitle ?? '—'}</td>
+                    <td className="px-5 py-3 text-text-sub">{employee.departmentName ?? 'â€”'}</td>
+                    <td className="px-5 py-3 text-text-sub">{employee.designationTitle ?? 'â€”'}</td>
                     <td className="px-5 py-3 text-text-sub">{formatDate(employee.dateOfJoining)}</td>
                     <td className="px-5 py-3">
                       <Badge variant={STATUS_VARIANT[employee.status] ?? 'muted'}>
@@ -388,7 +388,7 @@ export default function EmployeesListPage() {
 
                 {!isLoading && (employees?.items?.length ?? 0) === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-5 py-10 text-center text-sm text-text-soft">
+                    <td colSpan={7} className="px-5 py-10 text-center text-xs text-text-soft">
                       No employees match the current filters.
                     </td>
                   </tr>
@@ -399,7 +399,7 @@ export default function EmployeesListPage() {
 
           <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-5 py-3 sm:flex-row">
             <p className="text-xs text-text-sub">
-              Page {employees?.page ?? page} of {totalPages} · {totalCount} total
+              Page {employees?.page ?? page} of {totalPages} Â· {totalCount} total
             </p>
             <div className="flex gap-2">
               <Button
@@ -429,13 +429,13 @@ export default function EmployeesListPage() {
           <DialogHeader>
             <DialogTitle>{details?.employee.fullName ?? 'Employee'}</DialogTitle>
             <DialogDescription>
-              {details?.employee.designationTitle ?? 'Employee'} ·{' '}
+              {details?.employee.designationTitle ?? 'Employee'} Â·{' '}
               {details?.employee.departmentName ?? 'Department'}
             </DialogDescription>
           </DialogHeader>
 
           {isDetailsLoading || !details ? (
-            <p className="py-8 text-center text-sm text-text-soft">Loading profile…</p>
+            <p className="py-8 text-center text-xs text-text-soft">Loading profileâ€¦</p>
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -481,13 +481,13 @@ export default function EmployeesListPage() {
                     Emergency contact
                   </p>
                   {details.emergencyContact ? (
-                    <p className="text-sm text-text-sub">
-                      {details.emergencyContact.name} · {details.emergencyContact.relationship}
+                    <p className="text-xs text-text-sub">
+                      {details.emergencyContact.name} Â· {details.emergencyContact.relationship}
                       <br />
                       {details.emergencyContact.phoneNumber}
                     </p>
                   ) : (
-                    <p className="text-sm text-text-soft">Not provided.</p>
+                    <p className="text-xs text-text-soft">Not provided.</p>
                   )}
                 </div>
               </div>
@@ -503,12 +503,12 @@ export default function EmployeesListPage() {
                         key={document.id}
                         className="rounded-md border border-border bg-bg-card-hover/30 px-3 py-2 text-xs text-text-sub"
                       >
-                        {document.name} · {document.documentType}
+                        {document.name} Â· {document.documentType}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-text-soft">No documents uploaded.</p>
+                  <p className="text-xs text-text-soft">No documents uploaded.</p>
                 )}
               </div>
             </div>
@@ -597,7 +597,7 @@ export default function EmployeesListPage() {
                 <Label htmlFor="departmentId">Department *</Label>
                 <select
                   id="departmentId"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.departmentId}
                   onChange={(event) => setForm({ ...form, departmentId: event.target.value })}
                 >
@@ -614,7 +614,7 @@ export default function EmployeesListPage() {
                 <Label htmlFor="designationId">Designation *</Label>
                 <select
                   id="designationId"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.designationId}
                   onChange={(event) => setForm({ ...form, designationId: event.target.value })}
                 >
@@ -631,7 +631,7 @@ export default function EmployeesListPage() {
                 <Label htmlFor="employmentType">Employment type</Label>
                 <select
                   id="employmentType"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.employmentType}
                   onChange={(event) => setForm({ ...form, employmentType: event.target.value })}
                 >
@@ -645,7 +645,7 @@ export default function EmployeesListPage() {
             </div>
 
             <div className="rounded-lg border border-border bg-bg-card-hover/30 p-3">
-              <label className="flex items-center gap-2 text-sm text-text-strong">
+              <label className="flex items-center gap-2 text-xs text-text-strong">
                 <input
                   type="checkbox"
                   className="size-4 accent-[hsl(var(--primary))]"
@@ -680,7 +680,7 @@ export default function EmployeesListPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={!canSubmit || createEmployee.isPending}>
-                {createEmployee.isPending ? 'Creating…' : 'Create employee'}
+                {createEmployee.isPending ? 'Creatingâ€¦' : 'Create employee'}
               </Button>
             </DialogFooter>
           </form>
@@ -689,3 +689,7 @@ export default function EmployeesListPage() {
     </div>
   )
 }
+
+
+
+

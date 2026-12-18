@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui'
+﻿import { Button } from '@/components/ui'
 import { Shield, Lock, Globe } from 'lucide-react'
 
 export function CTASection() {
@@ -14,29 +14,29 @@ export function CTASection() {
                         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10B981]/20 text-[#10B981] text-xs font-medium mb-6">
                             Start today
                         </span>
-                        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-white">
+                        <h2 className="text-xs sm:text-xs font-bold tracking-tight mb-4 text-white">
                             Your workspace is one click away
                         </h2>
-                        <p className="text-lg text-[#9EA3B5] mb-8">
+                        <p className="text-xs text-[#9EA3B5] mb-8">
                             Get your company set up on{' '}
                             <code className="text-[#10B981] font-mono bg-[#1A1D27] px-1.5 py-0.5 rounded">yourcompany.crystal.com</code>{' '}
                             in under 5 minutes. No IT department needed.
                         </p>
 
                         <div className="flex items-center justify-center gap-4 mb-6 flex-wrap">
-                            <Button className="px-8 py-3 text-base" asChild>
-                                <a href="/register">Start Free Trial — No Card Needed</a>
+                            <Button className="px-8 py-3 text-xs" asChild>
+                                <a href="/register">Start Free Trial â€” No Card Needed</a>
                             </Button>
-                            <Button variant="secondary" className="px-8 py-3 text-base">
+                            <Button variant="secondary" className="px-8 py-3 text-xs">
                                 Talk to Sales
                             </Button>
                         </div>
 
                         <div className="flex items-center justify-center gap-4 text-xs text-[#5A5F73] flex-wrap">
                             <span className="flex items-center gap-1"><Shield className="size-3" /> 14-day free trial</span>
-                            <span className="text-[#5A5F73]">·</span>
+                            <span className="text-[#5A5F73]">Â·</span>
                             <span className="flex items-center gap-1"><Lock className="size-3" /> Isolated database</span>
-                            <span className="text-[#5A5F73]">·</span>
+                            <span className="text-[#5A5F73]">Â·</span>
                             <span className="flex items-center gap-1"><Globe className="size-3" /> Cancel anytime</span>
                         </div>
                     </div>
@@ -45,4 +45,8 @@ export function CTASection() {
         </section>
     )
 }
+
+
+
+
 

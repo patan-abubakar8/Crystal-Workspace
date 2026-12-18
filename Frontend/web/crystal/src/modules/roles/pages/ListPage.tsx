@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, ShieldCheck } from 'lucide-react'
 import {
@@ -159,8 +159,8 @@ export default function RolesListPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Roles &amp; permissions</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Roles &amp; permissions</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Roles group permission keys; changing them affects every user with that role.
             </p>
           </div>
@@ -176,13 +176,13 @@ export default function RolesListPage() {
           {/* Roles */}
           <Card className="overflow-hidden">
             <div className="border-b border-border px-4 py-3">
-              <p className="text-sm font-semibold text-text-strong">
+              <p className="text-xs font-semibold text-text-strong">
                 Roles {roles ? `(${roles.length})` : ''}
               </p>
             </div>
             <div className="max-h-[70vh] overflow-y-auto p-2">
               {isLoading ? (
-                <p className="p-4 text-sm text-text-soft">Loading roles…</p>
+                <p className="p-4 text-xs text-text-soft">Loading rolesâ€¦</p>
               ) : (
                 <ul className="space-y-1.5">
                   {(roles ?? []).map((role) => {
@@ -200,7 +200,7 @@ export default function RolesListPage() {
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-text-strong">{role.name}</p>
+                            <p className="text-xs font-semibold text-text-strong">{role.name}</p>
                             {role.isSystem ? <Badge variant="outline">System</Badge> : null}
                           </div>
                           <p className="mt-0.5 line-clamp-2 text-[11px] text-text-sub">
@@ -221,7 +221,7 @@ export default function RolesListPage() {
           {/* Permission matrix */}
           <Card>
             {!selected ? (
-              <CardContent className="p-8 text-center text-sm text-text-soft">
+              <CardContent className="p-8 text-center text-xs text-text-soft">
                 Select a role to review its permissions.
               </CardContent>
             ) : (
@@ -230,10 +230,10 @@ export default function RolesListPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="size-4 text-primary" />
-                      <h2 className="text-lg font-semibold text-text-strong">{selected.name}</h2>
+                      <h2 className="text-xs font-semibold text-text-strong">{selected.name}</h2>
                       {selected.isSystem ? <Badge variant="outline">System role</Badge> : null}
                     </div>
-                    <p className="text-sm text-text-sub">
+                    <p className="text-xs text-text-sub">
                       {selected.description || 'No description'}
                     </p>
                   </div>
@@ -244,7 +244,7 @@ export default function RolesListPage() {
                       disabled={!dirty || save.isPending}
                     >
                       <Save className="mr-2 size-4" />
-                      {save.isPending ? 'Saving…' : dirty ? 'Save changes' : 'Saved'}
+                      {save.isPending ? 'Savingâ€¦' : dirty ? 'Save changes' : 'Saved'}
                     </Button>
                   ) : null}
                 </div>
@@ -258,7 +258,7 @@ export default function RolesListPage() {
                         {index > 0 ? <Separator className="mb-4" /> : null}
                         <div className="mb-2 flex items-center justify-between">
                           <div>
-                            <p className="text-sm font-semibold text-text-strong">
+                            <p className="text-xs font-semibold text-text-strong">
                               {labelize(group.module)}
                             </p>
                             <p className="text-[11px] text-text-soft">
@@ -310,7 +310,7 @@ export default function RolesListPage() {
                   })}
 
                   {grouped.length === 0 ? (
-                    <p className="text-sm text-text-soft">No permissions registered.</p>
+                    <p className="text-xs text-text-soft">No permissions registered.</p>
                   ) : null}
                 </CardContent>
               </>
@@ -347,7 +347,7 @@ export default function RolesListPage() {
                 id="roleName"
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
-                placeholder="Team Lead, Contractor, Payroll Officer…"
+                placeholder="Team Lead, Contractor, Payroll Officerâ€¦"
               />
             </div>
             <div className="space-y-1.5">
@@ -355,7 +355,7 @@ export default function RolesListPage() {
               <textarea
                 id="roleDescription"
                 rows={3}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
               />
@@ -374,7 +374,7 @@ export default function RolesListPage() {
                 type="submit"
                 disabled={!form.name.trim() || createRole.isPending}
               >
-                {createRole.isPending ? 'Creating…' : 'Create role'}
+                {createRole.isPending ? 'Creatingâ€¦' : 'Create role'}
               </Button>
             </DialogFooter>
           </form>
@@ -383,3 +383,7 @@ export default function RolesListPage() {
     </div>
   )
 }
+
+
+
+

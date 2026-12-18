@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, Plus, Search } from 'lucide-react'
 import {
@@ -77,9 +77,9 @@ const PRIORITY_VARIANT: Record<string, 'muted' | 'info' | 'warning' | 'destructi
 const labelize = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2')
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString()
+  return Number.isNaN(parsed.getTime()) ? 'â€”' : parsed.toLocaleDateString()
 }
 
 const emptyForm = () => ({
@@ -186,8 +186,8 @@ export default function TasksListPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Tasks</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Tasks</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Everything in flight across projects, with status and ownership.
             </p>
           </div>
@@ -206,13 +206,13 @@ export default function TasksListPage() {
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-soft" />
                 <Input
                   className="pl-9"
-                  placeholder="Search tasks…"
+                  placeholder="Search tasksâ€¦"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
               <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={projectFilter}
                 onChange={(event) => setProjectFilter(event.target.value)}
               >
@@ -224,7 +224,7 @@ export default function TasksListPage() {
                 ))}
               </select>
               <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
               >
@@ -236,7 +236,7 @@ export default function TasksListPage() {
                 ))}
               </select>
               <select
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={priorityFilter}
                 onChange={(event) => setPriorityFilter(event.target.value)}
               >
@@ -253,14 +253,14 @@ export default function TasksListPage() {
 
         <Card>
           <div className="flex items-center justify-between border-b border-border px-5 py-3">
-            <div className="flex items-center gap-2 text-sm text-text-sub">
+            <div className="flex items-center gap-2 text-xs text-text-sub">
               <CircleCheck className="size-4" />
-              {isLoading ? 'Loading tasks…' : `${filtered.length} tasks`}
+              {isLoading ? 'Loading tasksâ€¦' : `${filtered.length} tasks`}
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-left text-sm">
+            <table className="w-full min-w-[860px] text-left text-xs">
               <thead>
                 <tr className="border-b border-border text-[11px] uppercase tracking-wide text-text-soft">
                   <th className="px-5 py-3 font-semibold">Task</th>
@@ -324,7 +324,7 @@ export default function TasksListPage() {
 
                 {!isLoading && visible.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-5 py-10 text-center text-sm text-text-soft">
+                    <td colSpan={7} className="px-5 py-10 text-center text-xs text-text-soft">
                       No tasks match the current filters.
                     </td>
                   </tr>
@@ -383,7 +383,7 @@ export default function TasksListPage() {
               <Label htmlFor="projectId">Project *</Label>
               <select
                 id="projectId"
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={form.projectId}
                 onChange={(event) => setForm({ ...form, projectId: event.target.value })}
               >
@@ -410,7 +410,7 @@ export default function TasksListPage() {
                 <Label htmlFor="status">Status</Label>
                 <select
                   id="status"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.status}
                   onChange={(event) => setForm({ ...form, status: event.target.value })}
                 >
@@ -425,7 +425,7 @@ export default function TasksListPage() {
                 <Label htmlFor="priority">Priority</Label>
                 <select
                   id="priority"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.priority}
                   onChange={(event) => setForm({ ...form, priority: event.target.value })}
                 >
@@ -440,7 +440,7 @@ export default function TasksListPage() {
                 <Label htmlFor="assignee">Assignee</Label>
                 <select
                   id="assignee"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.assigneeId}
                   onChange={(event) => setForm({ ...form, assigneeId: event.target.value })}
                 >
@@ -478,7 +478,7 @@ export default function TasksListPage() {
               <textarea
                 id="description"
                 rows={3}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
               />
@@ -494,7 +494,7 @@ export default function TasksListPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={!canSubmit || createTask.isPending}>
-                {createTask.isPending ? 'Creating…' : 'Create task'}
+                {createTask.isPending ? 'Creatingâ€¦' : 'Create task'}
               </Button>
             </DialogFooter>
           </form>
@@ -503,3 +503,7 @@ export default function TasksListPage() {
     </div>
   )
 }
+
+
+
+

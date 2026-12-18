@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   LogOut,
@@ -72,7 +72,7 @@ export function Sidebar({ isMobileOpen = false, onCloseMobile }: SidebarProps) {
     <aside
       aria-label="Main navigation"
       className={cn(
-        'z-50 flex h-full shrink-0 flex-col border-r border-border bg-card px-3 py-4 transition-[width] duration-200',
+        'z-50 flex h-full shrink-0 flex-col border-r border-border bg-white rounded-lg shadow-md px-3 py-4 transition-[width] duration-200',
         isCollapsed ? 'w-[76px]' : 'w-64',
         'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-64 max-md:shadow-xl',
         isMobileOpen ? 'max-md:flex' : 'max-md:hidden'
@@ -81,7 +81,7 @@ export function Sidebar({ isMobileOpen = false, onCloseMobile }: SidebarProps) {
       <div className="flex items-center justify-between gap-2 px-1">
         <Link to="/dashboard" className="flex min-w-0 items-center gap-2 font-semibold">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
-            ◈
+            â—ˆ
           </span>
           {!isCollapsed && <span className="truncate">Crystal</span>}
         </Link>
@@ -123,7 +123,7 @@ export function Sidebar({ isMobileOpen = false, onCloseMobile }: SidebarProps) {
                     onClick={onCloseMobile}
                     title={isCollapsed ? item.label : undefined}
                     className={cn(
-                      'flex items-center gap-3 rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                      'flex items-center gap-3 rounded-md px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
                       isCollapsed && 'justify-center'
                     )}
                     activeProps={{ className: 'bg-accent text-accent-foreground' }}
@@ -145,7 +145,7 @@ export function Sidebar({ isMobileOpen = false, onCloseMobile }: SidebarProps) {
           </span>
           {!isCollapsed && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{user?.fullName ?? user?.email ?? 'Signed in'}</p>
+              <p className="truncate text-xs font-medium">{user?.fullName ?? user?.email ?? 'Signed in'}</p>
               <p className="truncate text-xs text-muted-foreground">{user?.roleName ?? ''}</p>
             </div>
           )}
@@ -178,3 +178,4 @@ export function Sidebar({ isMobileOpen = false, onCloseMobile }: SidebarProps) {
     </aside>
   )
 }
+

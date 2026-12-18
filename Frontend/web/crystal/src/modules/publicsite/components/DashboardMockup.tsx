@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Dashboard Mockup Component
  * Shows actual HRMS features - Employees, Leaves, Attendance, Payroll, etc.
  */
@@ -42,9 +42,9 @@ export function DashboardMockup() {
                         {/* Employee List - showing HR data */}
                         <div className="space-y-2">
                             {[
-                                { name: 'John Doe', role: 'Senior Developer', status: '✓ Present' },
-                                { name: 'Sarah Smith', role: 'Product Manager', status: '🔔 On Leave' },
-                                { name: 'Mike Johnson', role: 'Designer', status: '✓ Present' },
+                                { name: 'John Doe', role: 'Senior Developer', status: 'âœ“ Present' },
+                                { name: 'Sarah Smith', role: 'Product Manager', status: 'ðŸ”” On Leave' },
+                                { name: 'Mike Johnson', role: 'Designer', status: 'âœ“ Present' },
                             ].map((emp, i) => (
                                 <div key={i} className="bg-[#1A1D27] border border-[#2A2D3A] rounded-lg p-3 flex items-center justify-between">
                                     <div className="flex-1">
@@ -67,12 +67,12 @@ export function DashboardMockup() {
                     {/* Key Metrics */}
                     <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[#1A1D27]">
                         {[
-                            { label: 'Total Employees', value: '245', icon: '👥' },
-                            { label: 'On Leave Today', value: '12', icon: '📋' },
-                            { label: 'Pending Approvals', value: '8', icon: '⏳' },
+                            { label: 'Total Employees', value: '245', icon: 'ðŸ‘¥' },
+                            { label: 'On Leave Today', value: '12', icon: 'ðŸ“‹' },
+                            { label: 'Pending Approvals', value: '8', icon: 'â³' },
                         ].map((metric) => (
                             <div key={metric.label} className="bg-[#1A1D27] border border-[#2A2D3A] rounded-lg p-3">
-                                <div className="text-lg mb-1">{metric.icon}</div>
+                                <div className="text-xs mb-1">{metric.icon}</div>
                                 <div className="h-5 w-12 bg-white/15 rounded mb-1" />
                                 <div className="h-1.5 w-20 bg-white/5 rounded" />
                             </div>
@@ -81,11 +81,13 @@ export function DashboardMockup() {
 
                     {/* Features Callout */}
                     <div className="bg-[#10B981]/5 border border-[#10B981]/20 rounded-lg p-3">
-                        <div className="text-xs font-medium text-[#10B981] mb-2">✓ Smart Features</div>
-                        <div className="text-xs text-[#9EA3B5]">Leave management • Attendance tracking • Payroll automation • Performance reviews</div>
+                        <div className="text-xs font-medium text-[#10B981] mb-2">âœ“ Smart Features</div>
+                        <div className="text-xs text-[#9EA3B5]">Leave management â€¢ Attendance tracking â€¢ Payroll automation â€¢ Performance reviews</div>
                     </div>
                 </div>
             </div>
         </div>
     )
 }
+
+

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowRight,
@@ -141,9 +141,9 @@ const monthLabel = (date: Date) =>
   date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 
 const formatTime = (iso?: string | null) => {
-  if (!iso) return '—'
+  if (!iso) return 'â€”'
   const parsed = new Date(iso)
-  if (Number.isNaN(parsed.getTime())) return '—'
+  if (Number.isNaN(parsed.getTime())) return 'â€”'
   return parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
@@ -175,7 +175,7 @@ function MetricCard({
       <CardContent className="flex items-start justify-between p-5">
         <div>
           <p className="text-xs text-text-sub">{label}</p>
-          <p className="mt-1 text-xl font-semibold text-text-strong">{value}</p>
+          <p className="mt-1 text-xs font-semibold text-text-strong">{value}</p>
           <p className="mt-0.5 text-[11px] text-text-soft">{helper}</p>
         </div>
         <span
@@ -218,7 +218,7 @@ function MiniCalendar({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm font-semibold text-text-strong">{monthLabel(monthDate)}</p>
+        <p className="text-xs font-semibold text-text-strong">{monthLabel(monthDate)}</p>
         <div className="flex gap-1">
           <Button
             variant="ghost"
@@ -266,7 +266,7 @@ function MiniCalendar({
               key={key}
               type="button"
               onClick={() => onSelect(key)}
-              title={entry ? `${entry.status} · ${formatHours(entry.hours)}` : 'No record'}
+              title={entry ? `${entry.status} Â· ${formatHours(entry.hours)}` : 'No record'}
               className={cn(
                 'mx-auto flex size-9 items-center justify-center rounded-md border text-xs transition-colors',
                 entry
@@ -459,10 +459,10 @@ export default function DashboardPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
                 {user?.roleName ?? 'Dashboard'}
               </p>
-              <h1 className="mt-1 text-2xl font-bold text-white md:text-3xl">
+              <h1 className="mt-1 text-xs font-bold text-white md:text-xs">
                 Welcome, {user?.firstName || user?.email?.split('@')[0] || 'there'}
               </h1>
-              <p className="mt-2 max-w-xl text-sm text-white/80">
+              <p className="mt-2 max-w-xl text-xs text-white/80">
                 Track attendance, leave balance, working hours and your next actions from
                 one place.
               </p>
@@ -470,7 +470,7 @@ export default function DashboardPage() {
                 <p className="mt-3 text-xs text-white/70">
                   {today.policyName}
                   {today.workStart && today.workEnd
-                    ? ` · ${today.workStart} – ${today.workEnd}`
+                    ? ` Â· ${today.workStart} â€“ ${today.workEnd}`
                     : ''}
                 </p>
               ) : null}
@@ -480,9 +480,9 @@ export default function DashboardPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs text-white/80">Today's Working Time</p>
-                  <p className="mt-1 text-xl font-bold text-white">{formatSeconds(workedSeconds)}</p>
+                  <p className="mt-1 text-xs font-bold text-white">{formatSeconds(workedSeconds)}</p>
                   <p className="mt-1 text-[11px] text-white/70">
-                    Clock in {formatTime(today?.record?.clockIn)} · Clock out{' '}
+                    Clock in {formatTime(today?.record?.clockIn)} Â· Clock out{' '}
                     {formatTime(today?.record?.clockOut)}
                   </p>
                 </div>
@@ -499,12 +499,12 @@ export default function DashboardPage() {
                 {isClockedIn ? (
                   <>
                     <LogOut className="mr-2 size-4" />
-                    {punch.isPending ? 'Please wait…' : 'Clock Out'}
+                    {punch.isPending ? 'Please waitâ€¦' : 'Clock Out'}
                   </>
                 ) : (
                   <>
                     <LogIn className="mr-2 size-4" />
-                    {punch.isPending ? 'Please wait…' : 'Clock In'}
+                    {punch.isPending ? 'Please waitâ€¦' : 'Clock In'}
                   </>
                 )}
               </Button>
@@ -524,7 +524,7 @@ export default function DashboardPage() {
           <Card className="xl:col-span-2">
             <CardContent className="p-5">
               <div className="mb-4">
-                <h2 className="text-sm font-semibold text-text-strong">Attendance Overview</h2>
+                <h2 className="text-xs font-semibold text-text-strong">Attendance Overview</h2>
                 <p className="text-xs text-text-sub">
                   Monthly presence snapshot and daily status
                 </p>
@@ -548,7 +548,7 @@ export default function DashboardPage() {
                     <p className="text-[11px] uppercase tracking-wide text-text-soft">
                       Selected day
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-text-strong">
+                    <p className="mt-1 text-xs font-semibold text-text-strong">
                       {new Date(`${selectedDate}T00:00:00`).toLocaleDateString(undefined, {
                         day: '2-digit',
                         month: 'short',
@@ -565,7 +565,7 @@ export default function DashboardPage() {
                     </div>
                     <Separator className="my-2" />
                     <p className="text-xs text-text-sub">
-                      In {formatTime(selected?.clockIn)} · Out {formatTime(selected?.clockOut)}
+                      In {formatTime(selected?.clockIn)} Â· Out {formatTime(selected?.clockOut)}
                     </p>
                   </div>
 
@@ -580,7 +580,7 @@ export default function DashboardPage() {
                         key={item.label}
                         className="rounded-lg border border-border bg-bg-card-hover/30 p-2"
                       >
-                        <p className={cn('text-sm font-semibold', item.tone)}>{item.value}</p>
+                        <p className={cn('text-xs font-semibold', item.tone)}>{item.value}</p>
                         <p className="text-[10px] uppercase tracking-wide text-text-soft">
                           {item.label}
                         </p>
@@ -610,7 +610,7 @@ export default function DashboardPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-text-strong">Notifications</h2>
+                  <h2 className="text-xs font-semibold text-text-strong">Notifications</h2>
                   <Badge variant="muted">{notifications.length}</Badge>
                 </div>
                 <ul className="space-y-2">
@@ -649,7 +649,7 @@ export default function DashboardPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-text-strong">Leave Balance</h2>
+                  <h2 className="text-xs font-semibold text-text-strong">Leave Balance</h2>
                   <Receipt className="size-4 text-text-soft" />
                 </div>
                 {balances && balances.length > 0 ? (
@@ -693,3 +693,7 @@ export default function DashboardPage() {
     </div>
   )
 }
+
+
+
+

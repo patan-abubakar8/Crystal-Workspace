@@ -15,7 +15,7 @@ export const Route = createRootRoute({
           <NotificationProvider>
             <AuthProvider>
               <PermissionProvider>
-                <div className="min-h-screen bg-gradient-to-br from-accent-blue/20 via-accent-purple/10 to-accent-cyan/20 dark:from-gray-800/30 dark:via-gray-900/10 dark:to-black/20 backdrop-blur-sm bg-background text-foreground">
+                <div className="min-h-screen bg-white dark:bg-gradient-to-br from-accent-blue/20 via-accent-purple/10 to-accent-cyan/20 dark:from-gray-800/30 dark:via-gray-900/10 dark:to-black/20 backdrop-blur-sm bg-background text-foreground">
                   <Outlet />
                   <Toaster position="top-right" theme="dark" />
                 </div>

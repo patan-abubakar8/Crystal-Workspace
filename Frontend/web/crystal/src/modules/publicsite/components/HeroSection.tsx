@@ -1,4 +1,4 @@
-import { DashboardMockup } from './DashboardMockup'
+﻿import { DashboardMockup } from './DashboardMockup'
 
 export function HeroSection() {
     return (
@@ -14,28 +14,28 @@ export function HeroSection() {
                     <div className="flex flex-col justify-center space-y-6 scale-80 origin-left">
                         {/* Headline */}
                         <div>
-                            <h1 className="text-5xl lg:text-6xl font-light leading-tight text-white tracking-tight whitespace-nowrap">
+                            <h1 className="text-xs lg:text-6xl font-light leading-tight text-white tracking-tight whitespace-nowrap">
                                 Manage your entire
                             </h1>
-                            <h1 className="text-5xl lg:text-6xl font-light leading-tight text-[#10B981] tracking-tight whitespace-nowrap">
+                            <h1 className="text-xs lg:text-6xl font-light leading-tight text-[#10B981] tracking-tight whitespace-nowrap">
                                 workforce effortlessly.
                             </h1>
                         </div>
 
                         {/* Subtitle */}
-                        <p className="text-lg text-[#B4B8C3] leading-relaxed font-light">
+                        <p className="text-xs text-[#B4B8C3] leading-relaxed font-light">
                             Bring your team, tasks, and operations together in one unified space. Work smarter, stay organized, and keep everyone aligned.
                         </p>
 
                         {/* CTA Buttons */}
                         <div className="flex items-center gap-4 pt-4">
-                            <button className="inline-flex items-center gap-2 px-6 py-3 bg-[#10B981] text-white rounded-lg font-medium hover:bg-[#059669] transition-all duration-200 text-base">
+                            <button className="inline-flex items-center gap-2 px-6 py-3 bg-[#10B981] text-white rounded-lg font-medium hover:bg-[#059669] transition-all duration-200 text-xs">
                                 Start Free Trial
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M5 12h14M12 5l7 7-7 7" />
                                 </svg>
                             </button>
-                            <button className="inline-flex items-center gap-2 px-6 py-3 text-base font-medium text-white border border-[#2A2D3A] rounded-lg hover:border-[#10B981] hover:text-[#10B981] transition-all duration-200">
+                            <button className="inline-flex items-center gap-2 px-6 py-3 text-xs font-medium text-white border border-[#2A2D3A] rounded-lg hover:border-[#10B981] hover:text-[#10B981] transition-all duration-200">
                                 Learn More
                             </button>
                         </div>
@@ -50,3 +50,7 @@ export function HeroSection() {
         </section>
     )
 }
+
+
+
+

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Building2, Plus, Search, UserRound, Users } from 'lucide-react'
 import {
@@ -76,7 +76,7 @@ function SummaryCard({
           <p className="text-xs text-text-sub">{title}</p>
           <Icon className="size-4 text-primary" />
         </div>
-        <p className="text-xl font-semibold text-text-strong">{value}</p>
+        <p className="text-xs font-semibold text-text-strong">{value}</p>
         <p className="text-[11px] text-text-soft">{subtitle}</p>
       </CardContent>
     </Card>
@@ -174,8 +174,8 @@ export default function DepartmentsListPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Departments</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Departments</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Organisation structure, department leads and team membership.
             </p>
           </div>
@@ -218,7 +218,7 @@ export default function DepartmentsListPage() {
           {/* Department list */}
           <Card className="overflow-hidden">
             <div className="border-b border-border p-4">
-              <p className="mb-2 text-sm font-semibold text-text-strong">All departments</p>
+              <p className="mb-2 text-xs font-semibold text-text-strong">All departments</p>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-soft" />
                 <Input
@@ -232,9 +232,9 @@ export default function DepartmentsListPage() {
 
             <div className="max-h-[60vh] overflow-y-auto p-2">
               {isLoading ? (
-                <p className="p-4 text-sm text-text-soft">Loading…</p>
+                <p className="p-4 text-xs text-text-soft">Loadingâ€¦</p>
               ) : filtered.length === 0 ? (
-                <p className="p-4 text-sm text-text-soft">No departments found.</p>
+                <p className="p-4 text-xs text-text-soft">No departments found.</p>
               ) : (
                 <ul className="space-y-1.5">
                   {filtered.map((department) => {
@@ -252,7 +252,7 @@ export default function DepartmentsListPage() {
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-text-strong">
+                            <p className="text-xs font-semibold text-text-strong">
                               {department.name}
                             </p>
                             <Badge variant={department.isActive ? 'success' : 'muted'}>
@@ -261,7 +261,7 @@ export default function DepartmentsListPage() {
                           </div>
                           <div className="mt-1 flex items-center gap-2 text-[11px] text-text-sub">
                             <span>{department.code}</span>
-                            <span>·</span>
+                            <span>Â·</span>
                             <span>
                               {department.employeeCount}{' '}
                               {department.employeeCount === 1 ? 'employee' : 'employees'}
@@ -279,7 +279,7 @@ export default function DepartmentsListPage() {
           {/* Department detail */}
           <Card>
             {!selected ? (
-              <CardContent className="p-8 text-center text-sm text-text-soft">
+              <CardContent className="p-8 text-center text-xs text-text-soft">
                 Select a department to see its details.
               </CardContent>
             ) : (
@@ -287,8 +287,8 @@ export default function DepartmentsListPage() {
                 <div className="border-b border-border p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <h2 className="text-lg font-semibold text-text-strong">{selected.name}</h2>
-                      <p className="text-sm text-text-sub">
+                      <h2 className="text-xs font-semibold text-text-strong">{selected.name}</h2>
+                      <p className="text-xs text-text-sub">
                         {selected.description || 'No description provided.'}
                       </p>
                     </div>
@@ -307,19 +307,19 @@ export default function DepartmentsListPage() {
                       <p className="text-[11px] uppercase tracking-wide text-text-soft">
                         Department lead
                       </p>
-                      <p className="text-sm text-text-strong">
+                      <p className="text-xs text-text-strong">
                         {selected.managerName || 'Not assigned'}
                       </p>
                     </div>
                     <div>
                       <p className="text-[11px] uppercase tracking-wide text-text-soft">Members</p>
-                      <p className="text-sm text-text-strong">{selected.employeeCount}</p>
+                      <p className="text-xs text-text-strong">{selected.employeeCount}</p>
                     </div>
                     <div>
                       <p className="text-[11px] uppercase tracking-wide text-text-soft">
                         Parent department
                       </p>
-                      <p className="text-sm text-text-strong">
+                      <p className="text-xs text-text-strong">
                         {(departments ?? []).find(
                           (department) => department.id === selected.parentDepartmentId
                         )?.name ?? 'Top level'}
@@ -331,16 +331,16 @@ export default function DepartmentsListPage() {
 
                   <div>
                     <div className="mb-3 flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-text-strong">Team</h3>
+                      <h3 className="text-xs font-semibold text-text-strong">Team</h3>
                       <span className="text-xs text-text-sub">
-                        {isTeamLoading ? 'Loading…' : `${team?.totalCount ?? 0} people`}
+                        {isTeamLoading ? 'Loadingâ€¦' : `${team?.totalCount ?? 0} people`}
                       </span>
                     </div>
 
                     {isTeamLoading ? (
-                      <p className="text-sm text-text-soft">Loading team…</p>
+                      <p className="text-xs text-text-soft">Loading teamâ€¦</p>
                     ) : (team?.items?.length ?? 0) === 0 ? (
-                      <p className="text-sm text-text-soft">
+                      <p className="text-xs text-text-soft">
                         No employees are mapped to this department yet.
                       </p>
                     ) : (
@@ -356,7 +356,7 @@ export default function DepartmentsListPage() {
                               </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-medium text-text-strong">
+                              <p className="truncate text-xs font-medium text-text-strong">
                                 {employee.fullName}
                               </p>
                               <p className="truncate text-[11px] text-text-sub">
@@ -403,7 +403,7 @@ export default function DepartmentsListPage() {
                 id="name"
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
-                placeholder="Engineering, Design, Marketing…"
+                placeholder="Engineering, Design, Marketingâ€¦"
               />
             </div>
             <div className="space-y-1.5">
@@ -420,7 +420,7 @@ export default function DepartmentsListPage() {
               <textarea
                 id="description"
                 rows={3}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
                 placeholder="What does this department own?"
@@ -437,7 +437,7 @@ export default function DepartmentsListPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={!canSubmit || createDepartment.isPending}>
-                {createDepartment.isPending ? 'Creating…' : 'Create'}
+                {createDepartment.isPending ? 'Creatingâ€¦' : 'Create'}
               </Button>
             </DialogFooter>
           </form>
@@ -446,3 +446,7 @@ export default function DepartmentsListPage() {
     </div>
   )
 }
+
+
+
+

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, Clock, LogIn, LogOut, Timer } from 'lucide-react'
 import {
@@ -97,17 +97,17 @@ const STATUS_VARIANT: Record<
 const labelize = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2')
 
 const formatTime = (iso?: string | null) => {
-  if (!iso) return '—'
+  if (!iso) return 'â€”'
   const parsed = new Date(iso)
   return Number.isNaN(parsed.getTime())
-    ? '—'
+    ? 'â€”'
     : parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString()
+  return Number.isNaN(parsed.getTime()) ? 'â€”' : parsed.toLocaleDateString()
 }
 
 const formatDuration = (minutes: number) => {
@@ -204,8 +204,8 @@ export default function AttendanceDashboardPage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-text-strong">Attendance</h1>
-            <p className="mt-1 text-sm text-text-sub">
+            <h1 className="text-xs font-bold text-text-strong">Attendance</h1>
+            <p className="mt-1 text-xs text-text-sub">
               Clock in, review monthly presence and check the applied attendance policies.
             </p>
           </div>
@@ -246,12 +246,12 @@ export default function AttendanceDashboardPage() {
               {isClockedIn ? (
                 <>
                   <LogOut className="mr-2 size-4" />
-                  {punch.isPending ? 'Please wait…' : 'Clock Out'}
+                  {punch.isPending ? 'Please waitâ€¦' : 'Clock Out'}
                 </>
               ) : (
                 <>
                   <LogIn className="mr-2 size-4" />
-                  {punch.isPending ? 'Please wait…' : 'Clock In'}
+                  {punch.isPending ? 'Please waitâ€¦' : 'Clock In'}
                 </>
               )}
             </Button>
@@ -274,13 +274,13 @@ export default function AttendanceDashboardPage() {
               </span>
               <div>
                 <p className="text-xs text-text-sub">Today</p>
-                <p className="text-lg font-semibold text-text-strong">
+                <p className="text-xs font-semibold text-text-strong">
                   {isClockedIn ? formatSecondsLabel(workedSeconds) : 'Not clocked in'}
                 </p>
                 <p className="text-[11px] text-text-soft">
-                  In {formatTime(today?.record?.clockIn)} · Out{' '}
+                  In {formatTime(today?.record?.clockIn)} Â· Out{' '}
                   {formatTime(today?.record?.clockOut)}
-                  {today?.policyName ? ` · ${today.policyName}` : ''}
+                  {today?.policyName ? ` Â· ${today.policyName}` : ''}
                 </p>
               </div>
             </div>
@@ -291,7 +291,7 @@ export default function AttendanceDashboardPage() {
               </Badge>
               {today?.workStart && today?.workEnd ? (
                 <Badge variant="outline">
-                  Policy hours {today.workStart}–{today.workEnd}
+                  Policy hours {today.workStart}â€“{today.workEnd}
                 </Badge>
               ) : null}
             </div>
@@ -309,7 +309,7 @@ export default function AttendanceDashboardPage() {
             <Card key={item.label}>
               <CardContent className="p-4">
                 <p className="text-xs text-text-sub">{item.label}</p>
-                <p className="mt-1 text-xl font-semibold text-text-strong">{item.value}</p>
+                <p className="mt-1 text-xs font-semibold text-text-strong">{item.value}</p>
                 <p className="text-[11px] text-text-soft">{item.helper}</p>
               </CardContent>
             </Card>
@@ -321,13 +321,13 @@ export default function AttendanceDashboardPage() {
           <Card>
             <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-text-strong">Attendance records</h2>
+                <h2 className="text-xs font-semibold text-text-strong">Attendance records</h2>
                 <p className="text-xs text-text-sub">
                   {records?.totalCount ?? 0} entries for the selected month
                 </p>
               </div>
               <select
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground"
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
               >
@@ -341,7 +341,7 @@ export default function AttendanceDashboardPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
+              <table className="w-full min-w-[720px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-border text-[11px] uppercase tracking-wide text-text-soft">
                     <th className="px-4 py-3 font-semibold">Employee</th>
@@ -362,8 +362,8 @@ export default function AttendanceDashboardPage() {
                       <td className="px-4 py-3">
                         <p className="font-medium text-text-strong">{record.employeeName}</p>
                         <p className="text-[11px] text-text-soft">
-                          {record.employeeCode ?? '—'}
-                          {record.departmentName ? ` · ${record.departmentName}` : ''}
+                          {record.employeeCode ?? 'â€”'}
+                          {record.departmentName ? ` Â· ${record.departmentName}` : ''}
                         </p>
                       </td>
                       <td className="px-4 py-3 text-text-sub">{formatDate(record.date)}</td>
@@ -381,7 +381,7 @@ export default function AttendanceDashboardPage() {
 
                   {!isLoading && (records?.items?.length ?? 0) === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-10 text-center text-sm text-text-soft">
+                      <td colSpan={7} className="px-4 py-10 text-center text-xs text-text-soft">
                         No attendance records for this month and filter.
                       </td>
                     </tr>
@@ -420,10 +420,10 @@ export default function AttendanceDashboardPage() {
             <Card>
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-text-strong">This month</h2>
+                  <h2 className="text-xs font-semibold text-text-strong">This month</h2>
                   <Timer className="size-4 text-text-soft" />
                 </div>
-                <div className="space-y-2 text-sm">
+                <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between text-text-sub">
                     <span>Total hours</span>
                     <span className="font-medium text-text-strong">
@@ -454,7 +454,7 @@ export default function AttendanceDashboardPage() {
 
             <Card>
               <CardContent className="p-5">
-                <h2 className="mb-3 text-sm font-semibold text-text-strong">
+                <h2 className="mb-3 text-xs font-semibold text-text-strong">
                   Attendance policies
                 </h2>
                 {(policies ?? []).length === 0 ? (
@@ -466,10 +466,10 @@ export default function AttendanceDashboardPage() {
                         {index > 0 ? <Separator className="mb-3" /> : null}
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-medium text-text-strong">{policy.name}</p>
+                            <p className="text-xs font-medium text-text-strong">{policy.name}</p>
                             <p className="text-[11px] text-text-soft">
-                              {policy.workStartTime}–{policy.workEndTime} · grace{' '}
-                              {policy.graceMinutes}m · min {policy.minimumHours}h
+                              {policy.workStartTime}â€“{policy.workEndTime} Â· grace{' '}
+                              {policy.graceMinutes}m Â· min {policy.minimumHours}h
                             </p>
                           </div>
                           <div className="flex flex-col items-end gap-1">
@@ -499,3 +499,7 @@ function formatSecondsLabel(value: number) {
   const seconds = total % 60
   return `${hours}h ${minutes}m ${seconds}s`
 }
+
+
+
+

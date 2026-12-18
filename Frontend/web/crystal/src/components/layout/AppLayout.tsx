@@ -8,7 +8,7 @@ export function AppLayout() {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-br from-accent-blue/20 via-accent-purple/10 to-accent-cyan/20 dark:from-gray-800/30 dark:via-gray-900/10 dark:to-black/20 backdrop-blur-sm bg-background text-foreground">
+    <div className="flex h-screen overflow-hidden bg-white dark:bg-gradient-to-br from-accent-blue/20 via-accent-purple/10 to-accent-cyan/20 dark:from-gray-800/30 dark:via-gray-900/10 dark:to-black/20 backdrop-blur-sm bg-background text-foreground">
       <Sidebar isMobileOpen={isMobileOpen} onCloseMobile={() => setIsMobileOpen(false)} />
 
       {isMobileOpen && (

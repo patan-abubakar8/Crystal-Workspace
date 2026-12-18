@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Button, Card, CardContent, Badge, Avatar, AvatarFallback, Input } from '@/components/ui'
 import { Plus, Search, MoreVertical } from 'lucide-react'
 
@@ -18,8 +18,8 @@ export default function AssetsListPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Assets</h1>
-          <p className="text-text-sub text-sm mt-1">
+          <h1 className="text-xs font-bold">Assets</h1>
+          <p className="text-text-sub text-xs mt-1">
             Track and manage company assets across all departments.
           </p>
         </div>
@@ -48,8 +48,8 @@ export default function AssetsListPage() {
           <Card key={asset.id}>
             <CardContent className="p-5">
               <div className="flex items-start justify-between mb-3">
-                <div className="w-10 h-10 rounded-lg bg-bg-card-hover flex items-center justify-center text-2xl">
-                  💻
+                <div className="w-10 h-10 rounded-lg bg-bg-card-hover flex items-center justify-center text-xs">
+                  ðŸ’»
                 </div>
                 <Badge variant={asset.status === 'Available' ? 'green' : asset.status === 'In Use' ? 'blue' : 'orange'}>
                   {asset.status}
@@ -77,3 +77,7 @@ export default function AssetsListPage() {
     </div>
   )
 }
+
+
+
+
