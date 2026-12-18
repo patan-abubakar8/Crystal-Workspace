@@ -9,4 +9,6 @@ public sealed record PagePermissionDto(
     bool CanView,
     bool CanCreate,
     bool CanUpdate,
-    bool CanDelete);
+    bool CanDelete,
+    bool CanExport = false,
+    bool CanArchive = false);

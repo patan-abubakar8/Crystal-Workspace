@@ -27,7 +27,8 @@ public sealed record CreateProjectRequest(
     string Name, string Code, string? ClientName, Guid? CustomerId, string? Description,
     Priority Priority, string ProjectType, DateOnly StartDate, DateOnly? EndDate,
     double BudgetedHours, double BillableHoursBudget, decimal? BudgetAmount, decimal? HourlyRate,
-    Guid? ManagerEmployeeId, Guid? DepartmentId);
+    Guid? ManagerEmployeeId, Guid? DepartmentId, string? Currency = "USD",
+    bool ClientPortalEnabled = false, bool ClientApprovalRequired = false);
 
 
 
@@ -49,7 +50,9 @@ public sealed record ProjectDto(
     Guid Id, string Name, string Code, string? ClientName, Guid? CustomerId, string? Description,
     string Priority, string ProjectType, DateOnly StartDate, DateOnly? EndDate, string Status,
     double BudgetedHours, double BillableHoursBudget, decimal? BudgetAmount, decimal? HourlyRate,
-    Guid? ManagerEmployeeId, string? ManagerName, int MemberCount, int TaskCount, int CompletedTaskCount);
+    Guid? ManagerEmployeeId, string? ManagerName, int MemberCount, int TaskCount, int CompletedTaskCount,
+    string Currency = "USD", bool ClientPortalEnabled = false, bool ClientApprovalRequired = false,
+    double ProgressPercent = 0, string ProgressMethod = "TaskDerived");
 
 
 
@@ -88,7 +91,9 @@ public sealed record UpdateProjectRequest(
     string Name, string? ClientName, Guid? CustomerId, string? Description, Priority Priority,
     string ProjectType, DateOnly StartDate, DateOnly? EndDate, ProjectStatus Status,
     double BudgetedHours, double BillableHoursBudget, decimal? BudgetAmount, decimal? HourlyRate,
-    Guid? ManagerEmployeeId, Guid? DepartmentId);
+    Guid? ManagerEmployeeId, Guid? DepartmentId, string? Currency = "USD",
+    bool ClientPortalEnabled = false, bool ClientApprovalRequired = false,
+    double ProgressPercent = 0, string ProgressMethod = "TaskDerived");
 
 
 
@@ -99,3 +104,54 @@ public sealed record UpdateTaskRequest(
 
 
 public sealed record UpdateTaskStatusRequest(TaskItemStatus Status);
+
+public sealed record ProjectMilestoneDto(
+    Guid Id, Guid ProjectId, string Name, string? Description, DateOnly DueDate,
+    bool IsCompleted, DateTime? CompletedAt);
+
+public sealed record CreateProjectMilestoneRequest(string Name, string? Description, DateOnly DueDate);
+
+public sealed record ProjectUpdateDto(
+    Guid Id, Guid ProjectId, string Title, string Body, string? Category,
+    string? CompletedWork, string? WorkInProgress, string? UpcomingWork, string? Risks,
+    string Visibility, DateTime? PublishedAt);
+
+public sealed record CreateProjectUpdateRequest(
+    string Title, string Body, string? Category, string? CompletedWork,
+    string? WorkInProgress, string? UpcomingWork, string? Risks);
+
+public sealed record ClientRequirementDto(
+    Guid Id, Guid ProjectId, string Title, string Description, string RequestType,
+    string Priority, DateOnly? DesiredDate, string Status, double EstimatedHours,
+    decimal EstimatedValue, string? InternalDecision);
+
+public sealed record CreateClientRequirementRequest(
+    string Title, string Description, string RequestType, Priority Priority, DateOnly? DesiredDate);
+
+public sealed record EstimateClientRequirementRequest(
+    double EstimatedHours, decimal EstimatedValue, string? InternalDecision);
+
+public sealed record ReviewClientRequirementRequest(string Decision, string? Reason);
+
+public sealed record ClientFeedbackDto(
+    Guid Id, Guid ProjectId, int? Rating, string Comment, string? RelatedItem,
+    string Status, string? ClientVisibleResponse);
+
+public sealed record CreateClientFeedbackRequest(
+    int? Rating, string Comment, string? RelatedItem);
+
+public sealed record ReplyClientFeedbackRequest(string Response);
+
+public sealed record ProjectDocumentDto(
+    Guid Id, Guid ProjectId, string Title, string? FileUrl, bool ClientVisible);
+
+public sealed record CreateProjectDocumentRequest(
+    string Title, string? FileUrl, string? StorageKey, bool ClientVisible);
+
+public sealed record ProjectSummaryDto(
+    Guid ProjectId, double BudgetedHours, double AllocatedHours, double SubmittedHours,
+    double InternallyApprovedHours, double ClientApprovedHours, double BillableHours,
+    double RemainingHours, decimal BudgetValue, decimal LabourCost, double ProgressPercent,
+    string ProgressMethod);
+
+public sealed record ReviewTimeLogRequest(string Decision, string? Reason);

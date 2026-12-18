@@ -64,6 +64,14 @@ public sealed class ProjectService(
     {
         var tenantId = currentUser.RequireTenantId();
         var code = request.Code.Trim();
+        if (!request.CustomerId.HasValue)
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["customerId"] = ["A customer is required"]
+            });
+        if (!await unitOfWork.Communication.Customers.ExistsAsync(
+                c => c.Id == request.CustomerId.Value && c.TenantId == tenantId && c.IsActive, ct))
+            throw new NotFoundException("Active customer not found");
 
         if (await unitOfWork.Projects.ExistsAsync(p => p.TenantId == tenantId && p.Code.ToLower() == code.ToLower(), ct))
             throw new ConflictException($"A project with code '{code}' already exists");
@@ -94,7 +102,10 @@ public sealed class ProjectService(
             BudgetAmount = request.BudgetAmount,
             HourlyRate = request.HourlyRate,
             ManagerEmployeeId = request.ManagerEmployeeId,
-            DepartmentId = request.DepartmentId
+            DepartmentId = request.DepartmentId,
+            Currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency.Trim().ToUpperInvariant(),
+            ClientPortalEnabled = request.ClientPortalEnabled,
+            ClientApprovalRequired = request.ClientApprovalRequired
         };
 
         await unitOfWork.Projects.AddAsync(project, ct);
@@ -107,6 +118,14 @@ public sealed class ProjectService(
     {
         var tenantId = currentUser.RequireTenantId();
         var project = await FindProjectAsync(tenantId, id, ct, tracked: true);
+        if (!request.CustomerId.HasValue)
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["customerId"] = ["A customer is required"]
+            });
+        if (!await unitOfWork.Communication.Customers.ExistsAsync(
+                c => c.Id == request.CustomerId.Value && c.TenantId == tenantId && c.IsActive, ct))
+            throw new NotFoundException("Active customer not found");
 
         await EnsureManagerAsync(tenantId, request.ManagerEmployeeId, ct);
 
@@ -125,6 +144,11 @@ public sealed class ProjectService(
         project.HourlyRate = request.HourlyRate;
         project.ManagerEmployeeId = request.ManagerEmployeeId;
         project.DepartmentId = request.DepartmentId;
+        project.Currency = string.IsNullOrWhiteSpace(request.Currency) ? project.Currency : request.Currency.Trim().ToUpperInvariant();
+        project.ClientPortalEnabled = request.ClientPortalEnabled;
+        project.ClientApprovalRequired = request.ClientApprovalRequired;
+        project.ProgressPercent = Math.Clamp(request.ProgressPercent, 0, 100);
+        project.ProgressMethod = string.IsNullOrWhiteSpace(request.ProgressMethod) ? project.ProgressMethod : request.ProgressMethod.Trim();
         project.UpdatedAt = clock.UtcNow;
 
         await unitOfWork.SaveChangesAsync(ct);
@@ -524,6 +548,319 @@ public sealed class ProjectService(
 
         var name = await EmployeeNameAsync(adjustment.RequestedByEmployeeId, ct);
         return adjustment.ToDto(name);
+    }
+
+    // ------------------------------------------------------------ milestones
+
+    public async Task<IReadOnlyList<ProjectMilestoneDto>> GetMilestonesAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var milestones = await unitOfWork.Projects.Milestones.Query()
+            .Where(m => m.TenantId == tenantId && m.ProjectId == projectId)
+            .OrderBy(m => m.DueDate)
+            .ToListAsync(ct);
+        return milestones.Select(m => m.ToDto()).ToList();
+    }
+
+    public async Task<ProjectMilestoneDto> CreateMilestoneAsync(
+        Guid projectId, CreateProjectMilestoneRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var milestone = new ProjectMilestone
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            Name = request.Name.Trim(),
+            Description = request.Description,
+            DueDate = request.DueDate
+        };
+        await unitOfWork.Projects.Milestones.AddAsync(milestone, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return milestone.ToDto();
+    }
+
+    public async Task<ProjectMilestoneDto> CompleteMilestoneAsync(Guid milestoneId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var milestone = await unitOfWork.Projects.Milestones.Query(false)
+            .FirstOrDefaultAsync(m => m.Id == milestoneId && m.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Milestone not found");
+        milestone.IsCompleted = true;
+        milestone.CompletedAt = clock.UtcNow;
+        milestone.UpdatedAt = clock.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+        return milestone.ToDto();
+    }
+
+    // ------------------------------------------------------------ updates
+
+    public async Task<IReadOnlyList<ProjectUpdateDto>> GetUpdatesAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var updates = await unitOfWork.Projects.Updates.Query()
+            .Where(u => u.TenantId == tenantId && u.ProjectId == projectId)
+            .OrderByDescending(u => u.CreatedAt)
+            .ToListAsync(ct);
+        return updates.Select(u => u.ToDto()).ToList();
+    }
+
+    public async Task<ProjectUpdateDto> CreateUpdateAsync(
+        Guid projectId, CreateProjectUpdateRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var update = new ProjectUpdate
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            Title = request.Title.Trim(),
+            Body = request.Body.Trim(),
+            Category = request.Category,
+            CompletedWork = request.CompletedWork,
+            WorkInProgress = request.WorkInProgress,
+            UpcomingWork = request.UpcomingWork,
+            Risks = request.Risks,
+            AuthorUserId = currentUser.UserId ?? Guid.Empty,
+            Visibility = ProjectUpdateVisibility.Draft
+        };
+        await unitOfWork.Projects.Updates.AddAsync(update, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return update.ToDto();
+    }
+
+    public async Task<ProjectUpdateDto> PublishUpdateAsync(Guid updateId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var update = await unitOfWork.Projects.Updates.Query(false)
+            .FirstOrDefaultAsync(u => u.Id == updateId && u.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Project update not found");
+        update.Visibility = ProjectUpdateVisibility.Published;
+        update.PublishedAt = clock.UtcNow;
+        update.UpdatedAt = clock.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+        return update.ToDto();
+    }
+
+    // ------------------------------------------------------------ requirements and feedback
+
+    public async Task<IReadOnlyList<ClientRequirementDto>> GetRequirementsAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var items = await unitOfWork.Projects.Requirements.Query()
+            .Where(r => r.TenantId == tenantId && r.ProjectId == projectId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync(ct);
+        return items.Select(r => r.ToDto()).ToList();
+    }
+
+    public async Task<ClientRequirementDto> CreateRequirementAsync(
+        Guid projectId, CreateClientRequirementRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, projectId, ct);
+        if (!project.CustomerId.HasValue)
+            throw new BusinessRuleException("A project customer is required for client requirements");
+        var item = new ClientRequirement
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            CustomerId = project.CustomerId.Value,
+            Title = request.Title.Trim(),
+            Description = request.Description.Trim(),
+            RequestType = request.RequestType.Trim(),
+            Priority = request.Priority,
+            DesiredDate = request.DesiredDate,
+            Status = ClientRequirementStatus.Submitted
+        };
+        await unitOfWork.Projects.Requirements.AddAsync(item, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return item.ToDto();
+    }
+
+    public async Task<ClientRequirementDto> EstimateRequirementAsync(
+        Guid requirementId, EstimateClientRequirementRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var item = await unitOfWork.Projects.Requirements.Query(false)
+            .FirstOrDefaultAsync(r => r.Id == requirementId && r.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Requirement not found");
+        item.EstimatedHours = request.EstimatedHours;
+        item.EstimatedValue = request.EstimatedValue;
+        item.InternalDecision = request.InternalDecision;
+        item.Status = ClientRequirementStatus.Estimated;
+        item.UpdatedAt = clock.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+        return item.ToDto();
+    }
+
+    public async Task<ClientRequirementDto> ReviewRequirementAsync(
+        Guid requirementId, ReviewClientRequirementRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var item = await unitOfWork.Projects.Requirements.Query(false)
+            .FirstOrDefaultAsync(r => r.Id == requirementId && r.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Requirement not found");
+        var decision = request.Decision.Trim().ToLowerInvariant();
+        item.Status = decision == "approve" ? ClientRequirementStatus.Approved
+            : decision == "reject" ? ClientRequirementStatus.Rejected
+            : decision == "clarify" ? ClientRequirementStatus.NeedMoreInformation
+            : throw new AppValidationException(new Dictionary<string, string[]> {
+                ["decision"] = ["Decision must be approve, reject or clarify"]
+            });
+        item.ClientReason = request.Reason;
+        item.UpdatedAt = clock.UtcNow;
+        if (item.Status == ClientRequirementStatus.Approved)
+        {
+            var project = await unitOfWork.Projects.Query(false)
+                .FirstAsync(p => p.Id == item.ProjectId && p.TenantId == tenantId, ct);
+            project.BudgetedHours += item.EstimatedHours;
+            project.BudgetAmount = (project.BudgetAmount ?? 0) + item.EstimatedValue;
+            project.UpdatedAt = clock.UtcNow;
+        }
+        await unitOfWork.SaveChangesAsync(ct);
+        return item.ToDto();
+    }
+
+    public async Task<IReadOnlyList<ClientFeedbackDto>> GetFeedbackAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var items = await unitOfWork.Projects.Feedback.Query()
+            .Where(f => f.TenantId == tenantId && f.ProjectId == projectId)
+            .OrderByDescending(f => f.CreatedAt)
+            .ToListAsync(ct);
+        return items.Select(f => f.ToDto()).ToList();
+    }
+
+    public async Task<ClientFeedbackDto> CreateFeedbackAsync(
+        Guid projectId, CreateClientFeedbackRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, projectId, ct);
+        if (!project.CustomerId.HasValue)
+            throw new BusinessRuleException("A project customer is required for client feedback");
+        var item = new ClientFeedback
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            CustomerId = project.CustomerId.Value,
+            Rating = request.Rating,
+            Comment = request.Comment.Trim(),
+            RelatedItem = request.RelatedItem,
+            Status = "Submitted"
+        };
+        await unitOfWork.Projects.Feedback.AddAsync(item, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return item.ToDto();
+    }
+
+    public async Task<ClientFeedbackDto> ReplyFeedbackAsync(
+        Guid feedbackId, ReplyClientFeedbackRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var item = await unitOfWork.Projects.Feedback.Query(false)
+            .FirstOrDefaultAsync(f => f.Id == feedbackId && f.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Feedback not found");
+        item.InternalResponse = request.Response.Trim();
+        item.ClientVisibleResponse = request.Response.Trim();
+        item.Status = "Resolved";
+        item.UpdatedAt = clock.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+        return item.ToDto();
+    }
+
+    // ------------------------------------------------------------ documents and approvals
+
+    public async Task<IReadOnlyList<ProjectDocumentDto>> GetDocumentsAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var items = await unitOfWork.Projects.Documents.Query()
+            .Where(d => d.TenantId == tenantId && d.ProjectId == projectId)
+            .OrderByDescending(d => d.CreatedAt)
+            .ToListAsync(ct);
+        return items.Select(d => d.ToDto()).ToList();
+    }
+
+    public async Task<ProjectDocumentDto> CreateDocumentAsync(
+        Guid projectId, CreateProjectDocumentRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await FindProjectAsync(tenantId, projectId, ct);
+        var item = new ProjectDocumentLink
+        {
+            TenantId = tenantId,
+            ProjectId = projectId,
+            Title = request.Title.Trim(),
+            FileUrl = request.FileUrl,
+            StorageKey = request.StorageKey,
+            ClientVisible = request.ClientVisible
+        };
+        await unitOfWork.Projects.Documents.AddAsync(item, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return item.ToDto();
+    }
+
+    public async Task<TimeLogDto> ReviewTimeLogAsync(
+        Guid timeLogId, ReviewTimeLogRequest request, bool clientReview, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var log = await unitOfWork.Projects.TimeLogs.Query(false)
+            .FirstOrDefaultAsync(l => l.Id == timeLogId && l.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Time log not found");
+        var decision = request.Decision.Trim().ToLowerInvariant();
+        if (decision is not ("approve" or "reject" or "clarify"))
+            throw new AppValidationException(new Dictionary<string, string[]> {
+                ["decision"] = ["Decision must be approve, reject or clarify"]
+            });
+        if (!clientReview)
+        {
+            log.InternalApprovalStatus = decision == "approve" ? ApprovalState.InternallyApproved
+                : decision == "reject" ? ApprovalState.InternallyRejected
+                : ApprovalState.PendingInternal;
+            log.InternalApproverUserId = currentUser.UserId;
+            log.InternalApprovedAt = clock.UtcNow;
+        }
+        else
+        {
+            if (log.InternalApprovalStatus != ApprovalState.InternallyApproved)
+                throw new BusinessRuleException("Time must be internally approved before client review");
+            log.ClientApprovalStatus = decision == "approve" ? ApprovalState.ClientApproved
+                : decision == "reject" ? ApprovalState.ClientRejected
+                : ApprovalState.ClarificationRequested;
+            log.ClientApproverUserId = currentUser.UserId;
+            log.ClientApprovedAt = clock.UtcNow;
+        }
+        log.ApprovalReason = request.Reason;
+        log.UpdatedAt = clock.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+        log.Employee = await unitOfWork.Organization.Query().FirstAsync(e => e.Id == log.EmployeeId, ct);
+        return log.ToDto();
+    }
+
+    public async Task<ProjectSummaryDto> GetSummaryAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var project = await FindProjectAsync(tenantId, projectId, ct);
+        var tasks = await unitOfWork.Projects.Tasks.Query()
+            .Where(t => t.TenantId == tenantId && t.ProjectId == projectId).ToListAsync(ct);
+        var logs = await unitOfWork.Projects.TimeLogs.Query()
+            .Where(l => l.TenantId == tenantId && l.ProjectId == projectId).ToListAsync(ct);
+        var allocated = tasks.Sum(t => t.EstimatedHours);
+        var submitted = logs.Sum(l => l.Hours);
+        var internalApproved = logs.Where(l => l.InternalApprovalStatus == ApprovalState.InternallyApproved).Sum(l => l.Hours);
+        var clientApproved = logs.Where(l => l.ClientApprovalStatus == ApprovalState.ClientApproved).Sum(l => l.Hours);
+        var billable = logs.Where(l => l.Billable).Sum(l => l.Hours);
+        var budgetValue = (project.HourlyRate ?? 0) * (decimal)project.BudgetedHours;
+        var labourCost = (decimal)internalApproved * 0m;
+        return new ProjectSummaryDto(projectId, project.BudgetedHours, allocated, submitted,
+            internalApproved, clientApproved, billable,
+            Math.Max(0, project.BudgetedHours - submitted), budgetValue, labourCost,
+            project.ProgressPercent, project.ProgressMethod);
     }
 
     // ------------------------------------------------------------ board

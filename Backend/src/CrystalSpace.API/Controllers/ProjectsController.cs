@@ -137,4 +137,94 @@ public sealed class ProjectsController(IUnitOfService services) : ControllerBase
         Guid id, ReviewBudgetAdjustmentRequest request, CancellationToken ct) =>
         Ok(ApiResponse<BudgetAdjustmentDto>.Ok(
             await services.Projects.ReviewBudgetAdjustmentAsync(id, request, ct)));
+
+    [HttpGet("{projectId:guid}/summary")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetSummary(Guid projectId, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectSummaryDto>.Ok(await services.Projects.GetSummaryAsync(projectId, ct)));
+
+    [HttpPut("time-logs/{id:guid}/internal-review")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> ReviewTimeLogInternal(Guid id, ReviewTimeLogRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<TimeLogDto>.Ok(await services.Projects.ReviewTimeLogAsync(id, request, false, ct)));
+
+    [HttpPut("time-logs/{id:guid}/client-review")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> ReviewTimeLogClient(Guid id, ReviewTimeLogRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<TimeLogDto>.Ok(await services.Projects.ReviewTimeLogAsync(id, request, true, ct)));
+
+    [HttpGet("{projectId:guid}/milestones")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetMilestones(Guid projectId, CancellationToken ct) =>
+        Ok(ApiResponse<IReadOnlyList<ProjectMilestoneDto>>.Ok(await services.Projects.GetMilestonesAsync(projectId, ct)));
+
+    [HttpPost("{projectId:guid}/milestones")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CreateMilestone(Guid projectId, CreateProjectMilestoneRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectMilestoneDto>.Ok(await services.Projects.CreateMilestoneAsync(projectId, request, ct)));
+
+    [HttpPut("milestones/{id:guid}/complete")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CompleteMilestone(Guid id, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectMilestoneDto>.Ok(await services.Projects.CompleteMilestoneAsync(id, ct)));
+
+    [HttpGet("{projectId:guid}/updates")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetUpdates(Guid projectId, CancellationToken ct) =>
+        Ok(ApiResponse<IReadOnlyList<ProjectUpdateDto>>.Ok(await services.Projects.GetUpdatesAsync(projectId, ct)));
+
+    [HttpPost("{projectId:guid}/updates")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CreateUpdate(Guid projectId, CreateProjectUpdateRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectUpdateDto>.Ok(await services.Projects.CreateUpdateAsync(projectId, request, ct)));
+
+    [HttpPut("updates/{id:guid}/publish")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> PublishUpdate(Guid id, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectUpdateDto>.Ok(await services.Projects.PublishUpdateAsync(id, ct)));
+
+    [HttpGet("{projectId:guid}/requirements")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetRequirements(Guid projectId, CancellationToken ct) =>
+        Ok(ApiResponse<IReadOnlyList<ClientRequirementDto>>.Ok(await services.Projects.GetRequirementsAsync(projectId, ct)));
+
+    [HttpPost("{projectId:guid}/requirements")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CreateRequirement(Guid projectId, CreateClientRequirementRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ClientRequirementDto>.Ok(await services.Projects.CreateRequirementAsync(projectId, request, ct)));
+
+    [HttpPut("requirements/{id:guid}/estimate")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> EstimateRequirement(Guid id, EstimateClientRequirementRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ClientRequirementDto>.Ok(await services.Projects.EstimateRequirementAsync(id, request, ct)));
+
+    [HttpPut("requirements/{id:guid}/review")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> ReviewRequirement(Guid id, ReviewClientRequirementRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ClientRequirementDto>.Ok(await services.Projects.ReviewRequirementAsync(id, request, ct)));
+
+    [HttpGet("{projectId:guid}/feedback")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetFeedback(Guid projectId, CancellationToken ct) =>
+        Ok(ApiResponse<IReadOnlyList<ClientFeedbackDto>>.Ok(await services.Projects.GetFeedbackAsync(projectId, ct)));
+
+    [HttpPost("{projectId:guid}/feedback")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CreateFeedback(Guid projectId, CreateClientFeedbackRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ClientFeedbackDto>.Ok(await services.Projects.CreateFeedbackAsync(projectId, request, ct)));
+
+    [HttpPut("feedback/{id:guid}/reply")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> ReplyFeedback(Guid id, ReplyClientFeedbackRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ClientFeedbackDto>.Ok(await services.Projects.ReplyFeedbackAsync(id, request, ct)));
+
+    [HttpGet("{projectId:guid}/documents")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetDocuments(Guid projectId, CancellationToken ct) =>
+        Ok(ApiResponse<IReadOnlyList<ProjectDocumentDto>>.Ok(await services.Projects.GetDocumentsAsync(projectId, ct)));
+
+    [HttpPost("{projectId:guid}/documents")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CreateDocument(Guid projectId, CreateProjectDocumentRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectDocumentDto>.Ok(await services.Projects.CreateDocumentAsync(projectId, request, ct)));
 }

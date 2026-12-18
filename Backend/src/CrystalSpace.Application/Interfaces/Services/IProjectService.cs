@@ -33,4 +33,27 @@ public interface IProjectService
     Task<BudgetAdjustmentDto> ReviewBudgetAdjustmentAsync(Guid id, ReviewBudgetAdjustmentRequest request, CancellationToken ct = default);
 
     Task<ProjectBoardDto> GetBoardAsync(Guid projectId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<ProjectMilestoneDto>> GetMilestonesAsync(Guid projectId, CancellationToken ct = default);
+    Task<ProjectMilestoneDto> CreateMilestoneAsync(Guid projectId, CreateProjectMilestoneRequest request, CancellationToken ct = default);
+    Task<ProjectMilestoneDto> CompleteMilestoneAsync(Guid milestoneId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<ProjectUpdateDto>> GetUpdatesAsync(Guid projectId, CancellationToken ct = default);
+    Task<ProjectUpdateDto> CreateUpdateAsync(Guid projectId, CreateProjectUpdateRequest request, CancellationToken ct = default);
+    Task<ProjectUpdateDto> PublishUpdateAsync(Guid updateId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<ClientRequirementDto>> GetRequirementsAsync(Guid projectId, CancellationToken ct = default);
+    Task<ClientRequirementDto> CreateRequirementAsync(Guid projectId, CreateClientRequirementRequest request, CancellationToken ct = default);
+    Task<ClientRequirementDto> EstimateRequirementAsync(Guid requirementId, EstimateClientRequirementRequest request, CancellationToken ct = default);
+    Task<ClientRequirementDto> ReviewRequirementAsync(Guid requirementId, ReviewClientRequirementRequest request, CancellationToken ct = default);
+
+    Task<IReadOnlyList<ClientFeedbackDto>> GetFeedbackAsync(Guid projectId, CancellationToken ct = default);
+    Task<ClientFeedbackDto> CreateFeedbackAsync(Guid projectId, CreateClientFeedbackRequest request, CancellationToken ct = default);
+    Task<ClientFeedbackDto> ReplyFeedbackAsync(Guid feedbackId, ReplyClientFeedbackRequest request, CancellationToken ct = default);
+
+    Task<IReadOnlyList<ProjectDocumentDto>> GetDocumentsAsync(Guid projectId, CancellationToken ct = default);
+    Task<ProjectDocumentDto> CreateDocumentAsync(Guid projectId, CreateProjectDocumentRequest request, CancellationToken ct = default);
+
+    Task<TimeLogDto> ReviewTimeLogAsync(Guid timeLogId, ReviewTimeLogRequest request, bool clientReview, CancellationToken ct = default);
+    Task<ProjectSummaryDto> GetSummaryAsync(Guid projectId, CancellationToken ct = default);
 }

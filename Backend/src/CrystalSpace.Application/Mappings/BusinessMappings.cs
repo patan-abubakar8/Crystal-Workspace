@@ -50,7 +50,8 @@ public static class BusinessMappings
         p.Id, p.Name, p.Code, p.ClientName, p.CustomerId, p.Description, p.Priority.ToString(),
         p.ProjectType, p.StartDate, p.EndDate, p.Status.ToString(), p.BudgetedHours,
         p.BillableHoursBudget, p.BudgetAmount, p.HourlyRate, p.ManagerEmployeeId, null,
-        memberCount, taskCount, completedTasks);
+        memberCount, taskCount, completedTasks, p.Currency, p.ClientPortalEnabled,
+        p.ClientApprovalRequired, p.ProgressPercent, p.ProgressMethod);
 
     public static ProjectMemberDto ToDto(this ProjectMember m) => new(
         m.Id, m.ProjectId, m.EmployeeId, m.Employee?.FullName ?? string.Empty,
@@ -79,4 +80,21 @@ public static class BusinessMappings
 
     public static NotificationDto ToDto(this Notification n) =>
         new(n.Id, n.Title, n.Message, n.Type.ToString(), n.IsRead, n.Link, n.CreatedAt);
+
+    public static ProjectMilestoneDto ToDto(this ProjectMilestone m) =>
+        new(m.Id, m.ProjectId, m.Name, m.Description, m.DueDate, m.IsCompleted, m.CompletedAt);
+
+    public static ProjectUpdateDto ToDto(this ProjectUpdate u) =>
+        new(u.Id, u.ProjectId, u.Title, u.Body, u.Category, u.CompletedWork,
+            u.WorkInProgress, u.UpcomingWork, u.Risks, u.Visibility.ToString(), u.PublishedAt);
+
+    public static ClientRequirementDto ToDto(this ClientRequirement r) =>
+        new(r.Id, r.ProjectId, r.Title, r.Description, r.RequestType, r.Priority.ToString(),
+            r.DesiredDate, r.Status.ToString(), r.EstimatedHours, r.EstimatedValue, r.InternalDecision);
+
+    public static ClientFeedbackDto ToDto(this ClientFeedback f) =>
+        new(f.Id, f.ProjectId, f.Rating, f.Comment, f.RelatedItem, f.Status, f.ClientVisibleResponse);
+
+    public static ProjectDocumentDto ToDto(this ProjectDocumentLink d) =>
+        new(d.Id, d.ProjectId, d.Title, d.FileUrl, d.ClientVisible);
 }

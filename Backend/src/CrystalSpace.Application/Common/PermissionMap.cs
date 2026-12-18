@@ -50,6 +50,8 @@ public static class PermissionMap
             CanView: Has("view"),
             CanCreate: manages || Has("create") || Has("apply"),
             CanUpdate: manages || Has("update") || WriteActions.Any(Has),
-            CanDelete: manages || Has("delete"));
+            CanDelete: manages || Has("delete"),
+            CanExport: manages || Has("export"),
+            CanArchive: manages || Has("archive"));
     }
 }

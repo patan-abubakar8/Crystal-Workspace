@@ -35,6 +35,10 @@ public static class DependencyInjection
 
         services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
+        services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<IFileScanHook, PassThroughFileScanHook>();
+
         services.AddScoped<DatabaseSeeder>();
 
         return services;

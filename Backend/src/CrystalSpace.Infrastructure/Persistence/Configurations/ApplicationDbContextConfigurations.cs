@@ -117,8 +117,52 @@ internal static class ApplicationDbContextConfigurations
         {
             entity.Property(d => d.Name).HasMaxLength(160).IsRequired();
             entity.Property(d => d.Code).HasMaxLength(40).IsRequired();
+            entity.Property(d => d.Category).HasMaxLength(80);
+            entity.Property(d => d.LogoUrl).HasMaxLength(1024);
+            entity.Property(d => d.Location).HasMaxLength(160);
+            entity.Property(d => d.OfficeLocation).HasMaxLength(160);
+            entity.Property(d => d.CostCenterCode).HasMaxLength(60);
+            entity.Property(d => d.Email).HasMaxLength(256);
+            entity.Property(d => d.ContactNumber).HasMaxLength(40);
+            entity.Property(d => d.ArchiveReason).HasMaxLength(500);
             entity.HasIndex(d => new { d.TenantId, d.Code }).IsUnique();
             entity.HasIndex(d => new { d.TenantId, d.Name });
+            entity.HasIndex(d => new { d.TenantId, d.Status });
+            entity.HasIndex(d => new { d.TenantId, d.ParentDepartmentId });
+            entity.HasIndex(d => new { d.TenantId, d.ManagerEmployeeId });
+            entity.HasOne(d => d.Parent)
+                .WithMany()
+                .HasForeignKey(d => d.ParentDepartmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DepartmentHistory>(entity =>
+        {
+            entity.Property(h => h.Action).HasMaxLength(80).IsRequired();
+            entity.Property(h => h.Entity).HasMaxLength(60);
+            entity.Property(h => h.Details).HasMaxLength(1000);
+            entity.Property(h => h.PerformedBy).HasMaxLength(256);
+            entity.HasIndex(h => new { h.TenantId, h.DepartmentId, h.OccurredAt });
+            entity.HasOne(h => h.Department)
+                .WithMany()
+                .HasForeignKey(h => h.DepartmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DepartmentTransfer>(entity =>
+        {
+            entity.Property(t => t.Reason).HasMaxLength(500);
+            entity.Property(t => t.PerformedBy).HasMaxLength(256);
+            entity.HasIndex(t => new { t.TenantId, t.ToDepartmentId, t.CreatedAt });
+            entity.HasIndex(t => new { t.TenantId, t.EmployeeId });
+            entity.HasOne(t => t.Employee)
+                .WithMany()
+                .HasForeignKey(t => t.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(t => t.ToDepartment)
+                .WithMany()
+                .HasForeignKey(t => t.ToDepartmentId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Designation>(entity =>
@@ -131,10 +175,24 @@ internal static class ApplicationDbContextConfigurations
         {
             entity.Property(e => e.EmployeeCode).HasMaxLength(40).IsRequired();
             entity.Property(e => e.FirstName).HasMaxLength(120).IsRequired();
+            entity.Property(e => e.MiddleName).HasMaxLength(120);
             entity.Property(e => e.LastName).HasMaxLength(120).IsRequired();
             entity.Property(e => e.Email).HasMaxLength(256).IsRequired();
+            entity.Property(e => e.PersonalEmail).HasMaxLength(256);
+            entity.Property(e => e.PhoneNumber).HasMaxLength(30);
+            entity.Property(e => e.AlternatePhone).HasMaxLength(30);
+            entity.Property(e => e.JobTitle).HasMaxLength(160);
+            entity.Property(e => e.PhotoUrl).HasMaxLength(512);
+            entity.Property(e => e.WorkLocation).HasMaxLength(160);
+            entity.Property(e => e.OfficeLocation).HasMaxLength(160);
+            entity.Property(e => e.ArchiveReason).HasMaxLength(500);
             entity.HasIndex(e => new { e.TenantId, e.EmployeeCode }).IsUnique();
             entity.HasIndex(e => new { e.TenantId, e.Email }).IsUnique();
+            entity.HasIndex(e => new { e.TenantId, e.Status });
+            entity.HasIndex(e => new { e.TenantId, e.DepartmentId });
+            entity.HasIndex(e => new { e.TenantId, e.ManagerId });
+            entity.HasIndex(e => new { e.TenantId, e.DateOfJoining });
+            entity.HasIndex(e => new { e.TenantId, e.ArchivedAt });
 
             entity.HasOne(e => e.Department)
                 .WithMany()
@@ -155,7 +213,14 @@ internal static class ApplicationDbContextConfigurations
         modelBuilder.Entity<EmployeeDocument>(entity =>
         {
             entity.Property(d => d.Title).HasMaxLength(200).IsRequired();
+            entity.Property(d => d.FileName).HasMaxLength(260);
             entity.Property(d => d.FileUrl).HasMaxLength(1024).IsRequired();
+            entity.Property(d => d.UploadedBy).HasMaxLength(256);
+            entity.Property(d => d.VerifiedBy).HasMaxLength(256);
+            entity.Property(d => d.StorageKey).HasMaxLength(400);
+            entity.Property(d => d.ContentType).HasMaxLength(120);
+            entity.Property(d => d.ChecksumSha256).HasMaxLength(64);
+            entity.HasIndex(d => new { d.TenantId, d.EmployeeId });
             entity.HasOne(d => d.Employee)
                 .WithMany()
                 .HasForeignKey(d => d.EmployeeId)
@@ -175,7 +240,17 @@ internal static class ApplicationDbContextConfigurations
         {
             entity.Property(u => u.Name).HasMaxLength(160).IsRequired();
             entity.Property(u => u.Code).HasMaxLength(40).IsRequired();
+            entity.Property(u => u.Status).HasMaxLength(20);
+            entity.Property(u => u.Category).HasMaxLength(80);
+            entity.Property(u => u.Location).HasMaxLength(160);
+            entity.Property(u => u.WorkMode).HasMaxLength(40);
+            entity.Property(u => u.ArchiveReason).HasMaxLength(500);
             entity.HasIndex(u => new { u.TenantId, u.Code }).IsUnique();
+            entity.HasIndex(u => new { u.TenantId, u.DepartmentId, u.Status });
+            entity.HasOne(u => u.Department)
+                .WithMany()
+                .HasForeignKey(u => u.DepartmentId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<EmployeeAssignment>(entity =>
@@ -530,6 +605,31 @@ internal static class ApplicationDbContextConfigurations
         modelBuilder.Entity<EmployeeDraft>(entity =>
         {
             entity.HasIndex(d => new { d.TenantId, d.OwnerUserId, d.Status });
+        });
+
+        modelBuilder.Entity<EmployeeChecklist>(entity =>
+        {
+            entity.Property(c => c.TemplateName).HasMaxLength(160);
+            entity.Property(c => c.Notes).HasMaxLength(1000);
+            entity.HasIndex(c => new { c.TenantId, c.EmployeeId, c.Kind });
+            entity.HasOne(c => c.Employee)
+                .WithMany()
+                .HasForeignKey(c => c.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(c => c.Tasks)
+                .WithOne(t => t.Checklist!)
+                .HasForeignKey(t => t.ChecklistId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<EmployeeChecklistTask>(entity =>
+        {
+            entity.Property(t => t.Title).HasMaxLength(200).IsRequired();
+            entity.Property(t => t.Description).HasMaxLength(1000);
+            entity.Property(t => t.Category).HasMaxLength(80);
+            entity.Property(t => t.CompletedBy).HasMaxLength(256);
+            entity.Property(t => t.Notes).HasMaxLength(1000);
+            entity.HasIndex(t => new { t.ChecklistId, t.SortOrder });
         });
     }
 }

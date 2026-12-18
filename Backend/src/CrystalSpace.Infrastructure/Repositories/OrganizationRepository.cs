@@ -10,6 +10,8 @@ public sealed class OrganizationRepository(ApplicationDbContext context)
     : Repository<Employee>(context), IOrganizationRepository
 {
     public IRepository<Department> Departments { get; } = new Repository<Department>(context);
+    public IRepository<DepartmentHistory> DepartmentHistory { get; } = new Repository<DepartmentHistory>(context);
+    public IRepository<DepartmentTransfer> DepartmentTransfers { get; } = new Repository<DepartmentTransfer>(context);
     public IRepository<Designation> Designations { get; } = new Repository<Designation>(context);
     public IRepository<EmployeeDocument> Documents { get; } = new Repository<EmployeeDocument>(context);
     public IRepository<EmergencyContact> EmergencyContacts { get; } = new Repository<EmergencyContact>(context);
@@ -18,6 +20,8 @@ public sealed class OrganizationRepository(ApplicationDbContext context)
     public IRepository<ReportingRelationship> ReportingRelationships { get; } = new Repository<ReportingRelationship>(context);
     public IRepository<EmployeeHistory> History { get; } = new Repository<EmployeeHistory>(context);
     public IRepository<EmployeeDraft> Drafts { get; } = new Repository<EmployeeDraft>(context);
+    public IRepository<EmployeeChecklist> Checklists { get; } = new Repository<EmployeeChecklist>(context);
+    public IRepository<EmployeeChecklistTask> ChecklistTasks { get; } = new Repository<EmployeeChecklistTask>(context);
 
     public Task<Employee?> GetByEmailAsync(Guid tenantId, string email, CancellationToken cancellationToken = default)
     {

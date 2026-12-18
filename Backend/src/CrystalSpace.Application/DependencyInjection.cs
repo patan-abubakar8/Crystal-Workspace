@@ -23,7 +23,11 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IPlatformService, PlatformService>();
         services.AddScoped<ISupportService, SupportService>();
+        services.AddScoped<EmployeeAccessGuard>();
         services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IEmployeeChecklistService, EmployeeChecklistService>();
+        services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<ITeamService, TeamService>();
         services.AddScoped<IOrganizationService, OrganizationService>();
         services.AddScoped<IAttendanceService, AttendanceService>();
         services.AddScoped<ILeaveService, LeaveService>();

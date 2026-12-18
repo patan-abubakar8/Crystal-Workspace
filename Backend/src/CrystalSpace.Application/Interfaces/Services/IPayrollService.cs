@@ -10,6 +10,9 @@ public interface IPayrollService
     Task<SalaryStructureDto?> GetStructureAsync(Guid employeeId, CancellationToken ct = default);
     Task<IReadOnlyList<SalaryStructureDto>> GetStructureHistoryAsync(Guid employeeId, CancellationToken ct = default);
     Task<SalaryStructureDto> UpsertStructureAsync(Guid employeeId, UpsertSalaryStructureRequest request, CancellationToken ct = default);
+    Task<SalaryStructureDto> CreateRevisionAsync(Guid employeeId, UpsertSalaryStructureRequest request, CancellationToken ct = default);
+    Task<SalaryStructureDto> UpdateRevisionAsync(Guid employeeId, Guid revisionId, UpsertSalaryStructureRequest request, CancellationToken ct = default);
+    Task<OperationResult> DeleteRevisionAsync(Guid employeeId, Guid revisionId, CancellationToken ct = default);
 
     Task<PagedResult<PayrollRunDto>> GetRunsAsync(PageQuery query, CancellationToken ct = default);
     Task<PayrollRunDetailsDto> GetRunAsync(Guid id, CancellationToken ct = default);

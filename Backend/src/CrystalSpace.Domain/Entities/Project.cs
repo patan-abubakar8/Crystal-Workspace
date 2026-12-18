@@ -21,4 +21,9 @@ public class Project : TenantEntity
     public decimal? HourlyRate { get; set; }
     public Guid? ManagerEmployeeId { get; set; }
     public Guid? DepartmentId { get; set; }
+    public string Currency { get; set; } = "USD";
+    public bool ClientPortalEnabled { get; set; }
+    public bool ClientApprovalRequired { get; set; }
+    public double ProgressPercent { get; set; }
+    public string ProgressMethod { get; set; } = "TaskDerived";
 }

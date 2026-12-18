@@ -28,6 +28,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
 
     public DbSet<Department> Departments => Set<Department>();
+    public DbSet<DepartmentHistory> DepartmentHistory => Set<DepartmentHistory>();
+    public DbSet<DepartmentTransfer> DepartmentTransfers => Set<DepartmentTransfer>();
     public DbSet<Designation> Designations => Set<Designation>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<EmployeeDocument> EmployeeDocuments => Set<EmployeeDocument>();
@@ -37,6 +39,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ReportingRelationship> ReportingRelationships => Set<ReportingRelationship>();
     public DbSet<EmployeeHistory> EmployeeHistory => Set<EmployeeHistory>();
     public DbSet<EmployeeDraft> EmployeeDrafts => Set<EmployeeDraft>();
+    public DbSet<EmployeeChecklist> EmployeeChecklists => Set<EmployeeChecklist>();
+    public DbSet<EmployeeChecklistTask> EmployeeChecklistTasks => Set<EmployeeChecklistTask>();
 
     public DbSet<AttendancePolicy> AttendancePolicies => Set<AttendancePolicy>();
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
@@ -73,6 +77,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TaskItem> TaskItems => Set<TaskItem>();
     public DbSet<ProjectBudgetAdjustment> ProjectBudgetAdjustments => Set<ProjectBudgetAdjustment>();
     public DbSet<TimeLog> TimeLogs => Set<TimeLog>();
+    public DbSet<ProjectMilestone> ProjectMilestones => Set<ProjectMilestone>();
+    public DbSet<ProjectUpdate> ProjectUpdates => Set<ProjectUpdate>();
+    public DbSet<ClientRequirement> ClientRequirements => Set<ClientRequirement>();
+    public DbSet<ClientFeedback> ClientFeedbacks => Set<ClientFeedback>();
+    public DbSet<ProjectDocumentLink> ProjectDocumentLinks => Set<ProjectDocumentLink>();
+    public DbSet<ProjectActivity> ProjectActivities => Set<ProjectActivity>();
+    public DbSet<CustomerContact> CustomerContacts => Set<CustomerContact>();
+    public DbSet<CustomerPortalUser> CustomerPortalUsers => Set<CustomerPortalUser>();
 
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Announcement> Announcements => Set<Announcement>();

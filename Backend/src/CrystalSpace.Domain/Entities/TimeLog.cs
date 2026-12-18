@@ -15,4 +15,13 @@ public class TimeLog : TenantEntity
     public double Hours { get; set; }
     public bool Billable { get; set; } = true;
     public string? Description { get; set; }
+    public ApprovalState InternalApprovalStatus { get; set; } = ApprovalState.Submitted;
+    public ApprovalState ClientApprovalStatus { get; set; } = ApprovalState.Draft;
+    public DateTime? SubmittedAt { get; set; }
+    public Guid? InternalApproverUserId { get; set; }
+    public DateTime? InternalApprovedAt { get; set; }
+    public Guid? ClientApproverUserId { get; set; }
+    public DateTime? ClientApprovedAt { get; set; }
+    public string? ApprovalReason { get; set; }
+    public int RevisionVersion { get; set; } = 1;
 }

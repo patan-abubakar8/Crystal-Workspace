@@ -14,7 +14,10 @@ public sealed class UnitOfService(IServiceProvider serviceProvider) : IUnitOfSer
     public IPlatformService Platform => serviceProvider.GetRequiredService<IPlatformService>();
     public ISupportService Support => serviceProvider.GetRequiredService<ISupportService>();
     public IEmployeeService Employees => serviceProvider.GetRequiredService<IEmployeeService>();
+    public IEmployeeChecklistService EmployeeChecklists => serviceProvider.GetRequiredService<IEmployeeChecklistService>();
     public IOrganizationService Organization => serviceProvider.GetRequiredService<IOrganizationService>();
+    public IDepartmentService Departments => serviceProvider.GetRequiredService<IDepartmentService>();
+    public ITeamService Teams => serviceProvider.GetRequiredService<ITeamService>();
     public IAttendanceService Attendance => serviceProvider.GetRequiredService<IAttendanceService>();
     public ILeaveService Leaves => serviceProvider.GetRequiredService<ILeaveService>();
     public IPayrollService Payroll => serviceProvider.GetRequiredService<IPayrollService>();

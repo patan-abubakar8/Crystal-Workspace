@@ -76,6 +76,7 @@ public sealed class DatabaseSeeder(
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await SeedPermissionsAsync(cancellationToken);
+        await SyncDefaultRolePermissionsAsync(cancellationToken);
         await SeedPlansAsync(cancellationToken);
 
         if (await context.Tenants.AnyAsync(t => t.Slug == DemoTenantSlug, cancellationToken))
@@ -184,6 +185,52 @@ public sealed class DatabaseSeeder(
 
         await context.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Seeded {Count} permissions.", missing.Count);
+    }
+
+    /// <summary>
+    /// Grants every permission added to <see cref="PermissionCatalog.RoleTemplates"/> to the
+    /// matching seeded role, so new module permissions reach existing workspaces without
+    /// requiring an administrator to edit each role by hand.
+    /// </summary>
+    private async Task SyncDefaultRolePermissionsAsync(CancellationToken cancellationToken)
+    {
+        var permissions = await context.Permissions
+            .ToDictionaryAsync(permission => permission.Key, permission => permission.Id, cancellationToken);
+        var tenants = await context.Tenants.Select(tenant => tenant.Id).ToListAsync(cancellationToken);
+        var added = 0;
+
+        foreach (var tenantId in tenants)
+        {
+            foreach (var (roleName, keys) in PermissionCatalog.RoleTemplates)
+            {
+                var role = await context.Roles
+                    .FirstOrDefaultAsync(item => item.TenantId == tenantId && item.Name == roleName, cancellationToken);
+
+                if (role is null)
+                    continue;
+
+                var granted = await context.RolePermissions
+                    .Where(item => item.RoleId == role.Id)
+                    .Select(item => item.PermissionId)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var key in keys.Distinct())
+                {
+                    if (!permissions.TryGetValue(key, out var permissionId) || granted.Contains(permissionId))
+                        continue;
+
+                    context.RolePermissions.Add(new RolePermission { RoleId = role.Id, PermissionId = permissionId });
+                    granted.Add(permissionId);
+                    added++;
+                }
+            }
+        }
+
+        if (added == 0)
+            return;
+
+        await context.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Granted {Count} new permissions to default roles.", added);
     }
 
     private async Task SeedPlansAsync(CancellationToken cancellationToken)
@@ -410,6 +457,7 @@ public sealed class DatabaseSeeder(
             Name = "Platform Squad",
             Code = "PLAT",
             Type = "Team",
+            DepartmentId = engineering.Id,
             HeadEmployeeId = marcus.Id,
             Description = "Owns the customer portal"
         };

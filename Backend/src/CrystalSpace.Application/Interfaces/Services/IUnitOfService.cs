@@ -12,7 +12,10 @@ public interface IUnitOfService
     IPlatformService Platform { get; }
     ISupportService Support { get; }
     IEmployeeService Employees { get; }
+    IEmployeeChecklistService EmployeeChecklists { get; }
     IOrganizationService Organization { get; }
+    IDepartmentService Departments { get; }
+    ITeamService Teams { get; }
     IAttendanceService Attendance { get; }
     ILeaveService Leaves { get; }
     IPayrollService Payroll { get; }

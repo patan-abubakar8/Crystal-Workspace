@@ -87,3 +87,6 @@ Backend/bin/
 *.freebuff/
 
 
+
+# Uploaded employee documents (local file storage)
+App_Data/

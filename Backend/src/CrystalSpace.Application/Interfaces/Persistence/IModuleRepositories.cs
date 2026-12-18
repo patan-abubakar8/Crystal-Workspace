@@ -34,6 +34,8 @@ public interface IPlatformRepository : IRepository<Tenant>
 public interface IOrganizationRepository : IRepository<Employee>
 {
     IRepository<Department> Departments { get; }
+    IRepository<DepartmentHistory> DepartmentHistory { get; }
+    IRepository<DepartmentTransfer> DepartmentTransfers { get; }
     IRepository<Designation> Designations { get; }
     IRepository<EmployeeDocument> Documents { get; }
     IRepository<EmergencyContact> EmergencyContacts { get; }
@@ -42,6 +44,8 @@ public interface IOrganizationRepository : IRepository<Employee>
     IRepository<ReportingRelationship> ReportingRelationships { get; }
     IRepository<EmployeeHistory> History { get; }
     IRepository<EmployeeDraft> Drafts { get; }
+    IRepository<EmployeeChecklist> Checklists { get; }
+    IRepository<EmployeeChecklistTask> ChecklistTasks { get; }
 
     Task<Employee?> GetByEmailAsync(Guid tenantId, string email, CancellationToken cancellationToken = default);
     Task<Employee?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
@@ -108,6 +112,14 @@ public interface IProjectRepository : IRepository<Project>
     IRepository<TaskItem> Tasks { get; }
     IRepository<ProjectBudgetAdjustment> BudgetAdjustments { get; }
     IRepository<TimeLog> TimeLogs { get; }
+    IRepository<ProjectMilestone> Milestones { get; }
+    IRepository<ProjectUpdate> Updates { get; }
+    IRepository<ClientRequirement> Requirements { get; }
+    IRepository<ClientFeedback> Feedback { get; }
+    IRepository<ProjectDocumentLink> Documents { get; }
+    IRepository<ProjectActivity> Activities { get; }
+    IRepository<CustomerContact> CustomerContacts { get; }
+    IRepository<CustomerPortalUser> CustomerPortalUsers { get; }
 }
 
 public interface ICommunicationRepository : IRepository<Announcement>

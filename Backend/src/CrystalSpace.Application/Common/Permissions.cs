@@ -15,9 +15,13 @@ public static class PermissionCatalog
     public const string EmployeesUpdate = "employees.update";
     public const string EmployeesDelete = "employees.delete";
     public const string EmployeesExport = "employees.export";
+    public const string EmployeesImport = "employees.import";
+    public const string EmployeesArchive = "employees.archive";
 
     public const string DepartmentsView = "departments.view";
     public const string DepartmentsManage = "departments.manage";
+    public const string DepartmentsArchive = "departments.archive";
+    public const string DepartmentsExport = "departments.export";
 
     public const string DesignationsView = "designations.view";
     public const string DesignationsManage = "designations.manage";
@@ -87,9 +91,13 @@ public static class PermissionCatalog
         new(EmployeesUpdate, "employees", "update", "Update employees"),
         new(EmployeesDelete, "employees", "delete", "Delete employees"),
         new(EmployeesExport, "employees", "export", "Export employee data"),
+        new(EmployeesImport, "employees", "import", "Import employee records from CSV"),
+        new(EmployeesArchive, "employees", "archive", "Archive and restore employee records"),
 
         new(DepartmentsView, "departments", "view", "View departments"),
         new(DepartmentsManage, "departments", "manage", "Create, update and delete departments"),
+        new(DepartmentsArchive, "departments", "archive", "Archive and restore departments"),
+        new(DepartmentsExport, "departments", "export", "Export department data"),
 
         new(DesignationsView, "designations", "view", "View designations"),
         new(DesignationsManage, "designations", "manage", "Create, update and delete designations"),

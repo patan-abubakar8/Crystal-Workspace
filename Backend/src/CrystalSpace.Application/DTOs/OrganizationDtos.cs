@@ -7,21 +7,7 @@ namespace CrystalSpace.Application.DTOs;
 
 
 
-public sealed record DepartmentDto(
-    Guid Id, string Name, string Code, string? Description, Guid? ParentDepartmentId,
-    Guid? ManagerEmployeeId, string? ManagerName, int EmployeeCount, bool IsActive);
-
-
-
-public sealed record CreateDepartmentRequest(
-    string Name, string Code, string? Description, Guid? ParentDepartmentId, Guid? ManagerEmployeeId);
-
-
-
-public sealed record UpdateDepartmentRequest(
-    string Name, string Code, string? Description, Guid? ParentDepartmentId, Guid? ManagerEmployeeId, bool IsActive);
-
-
+// Department read/write contracts live in DepartmentDtos.cs.
 
 public sealed record DesignationDto(Guid Id, string Title, int Level, string? Description, int EmployeeCount, bool IsActive);
 

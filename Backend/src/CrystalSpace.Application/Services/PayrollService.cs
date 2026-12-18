@@ -47,56 +47,183 @@ public sealed class PayrollService(
         return structures.Select(s => s.ToDto()).ToList();
     }
 
-    public async Task<SalaryStructureDto> UpsertStructureAsync(
+    /// <summary>Compatibility entry point: saving a structure from Payroll creates a revision.</summary>
+    public Task<SalaryStructureDto> UpsertStructureAsync(
+        Guid employeeId, UpsertSalaryStructureRequest request, CancellationToken ct = default) =>
+        CreateRevisionAsync(employeeId, request, ct);
+
+    public async Task<SalaryStructureDto> CreateRevisionAsync(
         Guid employeeId, UpsertSalaryStructureRequest request, CancellationToken ct = default)
     {
         var tenantId = currentUser.RequireTenantId();
         await EnsureEmployeeAsync(tenantId, employeeId, ct);
+        await EnsureEffectiveDateIsFreeAsync(tenantId, employeeId, request.EffectiveFrom, null, ct);
 
-        var gross = request.Basic + request.Hra + request.Conveyance + request.MedicalAllowance + request.SpecialAllowance;
-        var deductions = request.ProvidentFund + request.ProfessionalTax + request.Tds;
-        var net = gross - deductions;
-
-        var currentStructures = await unitOfWork.Payroll.Query(false)
-            .Where(s => s.TenantId == tenantId && s.EmployeeId == employeeId && s.IsActive)
-            .ToListAsync(ct);
-
-        foreach (var existing in currentStructures)
-        {
-            existing.IsActive = false;
-            existing.EffectiveTo = request.EffectiveFrom.AddDays(-1) < existing.EffectiveFrom
-                ? existing.EffectiveFrom
-                : request.EffectiveFrom.AddDays(-1);
-            existing.UpdatedAt = clock.UtcNow;
-        }
-
-        var structure = new SalaryStructure
-        {
-            TenantId = tenantId,
-            EmployeeId = employeeId,
-            Basic = request.Basic,
-            Hra = request.Hra,
-            Conveyance = request.Conveyance,
-            MedicalAllowance = request.MedicalAllowance,
-            SpecialAllowance = request.SpecialAllowance,
-            ProvidentFund = request.ProvidentFund,
-            ProfessionalTax = request.ProfessionalTax,
-            Tds = request.Tds,
-            Gross = gross,
-            Net = net,
-            Currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency.Trim().ToUpperInvariant(),
-            EffectiveFrom = request.EffectiveFrom,
-            RevisionReason = request.RevisionReason,
-            IsActive = true,
-            CreatedByUserId = currentUser.UserId
-        };
+        var structure = BuildRevision(tenantId, employeeId, request);
 
         await unitOfWork.Payroll.AddAsync(structure, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        await NormalizeTimelineAsync(tenantId, employeeId, ct);
+        await AddCompensationHistoryAsync(tenantId, employeeId, "SalaryRevisionCreated", structure.Id,
+            $"Salary revision effective {request.EffectiveFrom:yyyy-MM-dd}", ct);
         await unitOfWork.SaveChangesAsync(ct);
 
         structure.Employee = await unitOfWork.Organization.Query().FirstAsync(e => e.Id == employeeId, ct);
         return structure.ToDto();
     }
+
+    public async Task<SalaryStructureDto> UpdateRevisionAsync(
+        Guid employeeId, Guid revisionId, UpsertSalaryStructureRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await EnsureEmployeeAsync(tenantId, employeeId, ct);
+
+        var revision = await unitOfWork.Payroll.Query(false)
+            .FirstOrDefaultAsync(s => s.Id == revisionId && s.TenantId == tenantId && s.EmployeeId == employeeId, ct)
+            ?? throw new NotFoundException("Salary revision not found");
+
+        await EnsureEffectiveDateIsFreeAsync(tenantId, employeeId, request.EffectiveFrom, revision.Id, ct);
+
+        Apply(revision, request);
+        revision.UpdatedAt = clock.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+
+        await NormalizeTimelineAsync(tenantId, employeeId, ct);
+        await AddCompensationHistoryAsync(tenantId, employeeId, "SalaryRevisionUpdated", revision.Id,
+            $"Salary revision effective {request.EffectiveFrom:yyyy-MM-dd} updated", ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        revision.Employee = await unitOfWork.Organization.Query().FirstAsync(e => e.Id == employeeId, ct);
+        return revision.ToDto();
+    }
+
+    public async Task<OperationResult> DeleteRevisionAsync(
+        Guid employeeId, Guid revisionId, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        await EnsureEmployeeAsync(tenantId, employeeId, ct);
+
+        var revision = await unitOfWork.Payroll.Query(false)
+            .FirstOrDefaultAsync(s => s.Id == revisionId && s.TenantId == tenantId && s.EmployeeId == employeeId, ct)
+            ?? throw new NotFoundException("Salary revision not found");
+
+        var periodEnd = revision.EffectiveTo ?? clock.Today;
+        var settledRuns = await unitOfWork.Payroll.Payslips.Query()
+            .Where(payslip => payslip.TenantId == tenantId &&
+                              payslip.EmployeeId == employeeId &&
+                              payslip.PayrollRun != null &&
+                              (payslip.PayrollRun.Status == PayrollRunStatus.Approved ||
+                               payslip.PayrollRun.Status == PayrollRunStatus.Paid))
+            .Select(payslip => new { payslip.PayrollRun!.Year, payslip.PayrollRun.Month })
+            .ToListAsync(ct);
+
+        var usedByPayroll = settledRuns.Any(run =>
+        {
+            var monthStart = new DateOnly(run.Year, run.Month, 1);
+            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+            return monthStart <= periodEnd && monthEnd >= revision.EffectiveFrom;
+        });
+
+        if (usedByPayroll)
+            throw new BusinessRuleException(
+                "This revision is part of an approved or paid payroll run and cannot be deleted");
+
+        unitOfWork.Payroll.Remove(revision);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        await NormalizeTimelineAsync(tenantId, employeeId, ct);
+        await AddCompensationHistoryAsync(tenantId, employeeId, "SalaryRevisionDeleted", revision.Id,
+            $"Salary revision effective {revision.EffectiveFrom:yyyy-MM-dd} deleted", ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return OperationResult.Done("Salary revision deleted");
+    }
+
+    private SalaryStructure BuildRevision(
+        Guid tenantId, Guid employeeId, UpsertSalaryStructureRequest request)
+    {
+        var structure = new SalaryStructure { TenantId = tenantId, EmployeeId = employeeId };
+        Apply(structure, request);
+        structure.CreatedByUserId = currentUser.UserId;
+        return structure;
+    }
+
+    private static void Apply(SalaryStructure structure, UpsertSalaryStructureRequest request)
+    {
+        structure.Basic = request.Basic;
+        structure.Hra = request.Hra;
+        structure.Conveyance = request.Conveyance;
+        structure.MedicalAllowance = request.MedicalAllowance;
+        structure.SpecialAllowance = request.SpecialAllowance;
+        structure.ProvidentFund = request.ProvidentFund;
+        structure.ProfessionalTax = request.ProfessionalTax;
+        structure.Tds = request.Tds;
+        structure.Gross = request.Basic + request.Hra + request.Conveyance +
+                         request.MedicalAllowance + request.SpecialAllowance;
+        structure.Net = structure.Gross -
+                        (request.ProvidentFund + request.ProfessionalTax + request.Tds);
+        structure.Currency = string.IsNullOrWhiteSpace(request.Currency)
+            ? "USD"
+            : request.Currency.Trim().ToUpperInvariant();
+        structure.EffectiveFrom = request.EffectiveFrom;
+        structure.RevisionReason = request.RevisionReason;
+    }
+
+    /// <summary>
+    /// Re-derives the effective window of every revision from the ordered timeline:
+    /// each one ends the day before the next begins, and only the open-ended
+    /// revision stays active. This keeps payroll calculation unambiguous after any
+    /// create, edit or delete.
+    /// </summary>
+    private async Task NormalizeTimelineAsync(Guid tenantId, Guid employeeId, CancellationToken ct)
+    {
+        var revisions = await unitOfWork.Payroll.Query(false)
+            .Where(s => s.TenantId == tenantId && s.EmployeeId == employeeId)
+            .OrderBy(s => s.EffectiveFrom)
+            .ThenBy(s => s.CreatedAt)
+            .ToListAsync(ct);
+
+        for (var index = 0; index < revisions.Count; index++)
+        {
+            var revision = revisions[index];
+            var next = index + 1 < revisions.Count ? revisions[index + 1] : null;
+
+            revision.EffectiveTo = next is null ? null : next.EffectiveFrom.AddDays(-1);
+            revision.IsActive = next is null;
+            revision.UpdatedAt = clock.UtcNow;
+        }
+    }
+
+    private async Task EnsureEffectiveDateIsFreeAsync(
+        Guid tenantId, Guid employeeId, DateOnly effectiveFrom, Guid? excludeRevisionId, CancellationToken ct)
+    {
+        var taken = await unitOfWork.Payroll.Query()
+            .AnyAsync(s => s.TenantId == tenantId &&
+                           s.EmployeeId == employeeId &&
+                           s.EffectiveFrom == effectiveFrom &&
+                           (excludeRevisionId == null || s.Id != excludeRevisionId), ct);
+
+        if (taken)
+            throw new ConflictException($"A salary revision already starts on {effectiveFrom:yyyy-MM-dd}");
+    }
+
+    /// <summary>Records the change without copying salary amounts into the audit trail.</summary>
+    private async Task AddCompensationHistoryAsync(
+        Guid tenantId, Guid employeeId, string action, Guid revisionId, string details, CancellationToken ct) =>
+        await unitOfWork.Organization.History.AddAsync(new EmployeeHistory
+        {
+            TenantId = tenantId,
+            EmployeeId = employeeId,
+            Action = action,
+            Entity = "Compensation",
+            EntityId = revisionId,
+            Details = details,
+            PerformedBy = currentUser.Email ?? "system",
+            PerformedByUserId = currentUser.UserId,
+            OccurredAt = clock.UtcNow
+        }, ct);
 
     // ------------------------------------------------------------ payroll runs
 

@@ -12,123 +12,48 @@ namespace CrystalSpace.Application.Services;
 public sealed class OrganizationService(
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
-    IDateTimeProvider clock) : IOrganizationService
+    IDateTimeProvider clock,
+    IDepartmentService departments) : IOrganizationService
 {
     // ------------------------------------------------------------ departments
 
+    /// <summary>
+    /// Legacy list shape kept for selectors and existing pages. Department lifecycle
+    /// lives in <see cref="IDepartmentService"/> so there is one implementation.
+    /// </summary>
     public async Task<IReadOnlyList<DepartmentDto>> GetDepartmentsAsync(CancellationToken ct = default)
     {
-        var tenantId = currentUser.RequireTenantId();
-
-        var departments = await unitOfWork.Organization.Departments.Query()
-            .Where(d => d.TenantId == tenantId)
-            .OrderBy(d => d.Name)
-            .ToListAsync(ct);
-
-        var counts = await EmployeeCountsByDepartmentAsync(tenantId, ct);
-        var managers = await EmployeeNamesAsync(
-            departments.Where(d => d.ManagerEmployeeId.HasValue)
-                .Select(d => d.ManagerEmployeeId!.Value), ct);
-
-        return departments
-            .Select(d => d.ToDto(
-                counts.GetValueOrDefault(d.Id),
-                d.ManagerEmployeeId is { } managerId ? managers.GetValueOrDefault(managerId) : null))
-            .ToList();
-    }
-
-    public async Task<DepartmentDto> GetDepartmentAsync(Guid id, CancellationToken ct = default)
-    {
-        var tenantId = currentUser.RequireTenantId();
-        var department = await unitOfWork.Organization.Departments.Query()
-            .FirstOrDefaultAsync(d => d.Id == id && d.TenantId == tenantId, ct)
-            ?? throw new NotFoundException("Department not found");
-
-        var counts = await EmployeeCountsByDepartmentAsync(tenantId, ct);
-        Dictionary<Guid, string> managers = department.ManagerEmployeeId is { } managerId
-            ? await EmployeeNamesAsync([managerId], ct)
-            : [];
-
-        return department.ToDto(
-            counts.GetValueOrDefault(department.Id),
-            department.ManagerEmployeeId is { } mid ? managers.GetValueOrDefault(mid) : null);
-    }
-
-    public async Task<DepartmentDto> CreateDepartmentAsync(CreateDepartmentRequest request, CancellationToken ct = default)
-    {
-        var tenantId = currentUser.RequireTenantId();
-        var code = request.Code.Trim();
-
-        if (await unitOfWork.Organization.Departments.ExistsAsync(
-                d => d.TenantId == tenantId && d.Code.ToLower() == code.ToLower(), ct))
-            throw new ConflictException($"A department with code '{code}' already exists");
-
-        await EnsureDepartmentParentAsync(tenantId, request.ParentDepartmentId, null, ct);
-        await EnsureEmployeeAsync(tenantId, request.ManagerEmployeeId, ct);
-
-        var department = new Department
+        var page = await departments.GetPagedAsync(new DepartmentQuery
         {
-            TenantId = tenantId,
-            Name = request.Name.Trim(),
-            Code = code,
-            Description = request.Description,
-            ParentDepartmentId = request.ParentDepartmentId,
-            ManagerEmployeeId = request.ManagerEmployeeId,
-            IsActive = true
-        };
+            Page = 1,
+            PageSize = 200,
+            SortBy = "name"
+        }, ct);
 
-        await unitOfWork.Organization.Departments.AddAsync(department, ct);
-        await unitOfWork.SaveChangesAsync(ct);
-
-        return await GetDepartmentAsync(department.Id, ct);
+        return page.Items.Select(ToDto).ToList();
     }
 
-    public async Task<DepartmentDto> UpdateDepartmentAsync(Guid id, UpdateDepartmentRequest request, CancellationToken ct = default)
-    {
-        var tenantId = currentUser.RequireTenantId();
-        var department = await unitOfWork.Organization.Departments.Query(false)
-            .FirstOrDefaultAsync(d => d.Id == id && d.TenantId == tenantId, ct)
-            ?? throw new NotFoundException("Department not found");
+    public async Task<DepartmentDto> GetDepartmentAsync(Guid id, CancellationToken ct = default) =>
+        ToDto(await departments.GetAsync(id, ct));
 
-        var code = request.Code.Trim();
-        if (await unitOfWork.Organization.Departments.ExistsAsync(
-                d => d.TenantId == tenantId && d.Code.ToLower() == code.ToLower() && d.Id != id, ct))
-            throw new ConflictException($"A department with code '{code}' already exists");
+    public async Task<DepartmentDto> CreateDepartmentAsync(CreateDepartmentRequest request, CancellationToken ct = default) =>
+        ToDto(await departments.CreateAsync(request, ct));
 
-        await EnsureDepartmentParentAsync(tenantId, request.ParentDepartmentId, id, ct);
-        await EnsureEmployeeAsync(tenantId, request.ManagerEmployeeId, ct);
+    public async Task<DepartmentDto> UpdateDepartmentAsync(Guid id, UpdateDepartmentRequest request, CancellationToken ct = default) =>
+        ToDto(await departments.UpdateAsync(id, request, ct));
 
-        department.Name = request.Name.Trim();
-        department.Code = code;
-        department.Description = request.Description;
-        department.ParentDepartmentId = request.ParentDepartmentId;
-        department.ManagerEmployeeId = request.ManagerEmployeeId;
-        department.IsActive = request.IsActive;
-        department.UpdatedAt = clock.UtcNow;
+    public Task<OperationResult> DeleteDepartmentAsync(Guid id, CancellationToken ct = default) =>
+        departments.DeleteAsync(id, ct);
 
-        await unitOfWork.SaveChangesAsync(ct);
-        return await GetDepartmentAsync(id, ct);
-    }
+    private static DepartmentDto ToDto(DepartmentDetailDto department) => new(
+        department.Id, department.Name, department.Code, department.Description,
+        department.ParentDepartmentId, department.ManagerEmployeeId, department.ManagerName,
+        department.EmployeeCount, department.Status == "Active");
 
-    public async Task<OperationResult> DeleteDepartmentAsync(Guid id, CancellationToken ct = default)
-    {
-        var tenantId = currentUser.RequireTenantId();
-        var department = await unitOfWork.Organization.Departments.Query(false)
-            .FirstOrDefaultAsync(d => d.Id == id && d.TenantId == tenantId, ct)
-            ?? throw new NotFoundException("Department not found");
-
-        if (await unitOfWork.Organization.ExistsAsync(e => e.TenantId == tenantId && e.DepartmentId == id, ct))
-            throw new BusinessRuleException("Move employees out of this department before deleting it");
-
-        if (await unitOfWork.Organization.Departments.ExistsAsync(
-                d => d.TenantId == tenantId && d.ParentDepartmentId == id, ct))
-            throw new BusinessRuleException("Delete or reparent child departments first");
-
-        unitOfWork.Organization.Departments.Remove(department);
-        await unitOfWork.SaveChangesAsync(ct);
-
-        return OperationResult.Done("Department deleted");
-    }
+    private static DepartmentDto ToDto(DepartmentListItemDto department) => new(
+        department.Id, department.Name, department.Code, department.Description,
+        department.ParentDepartmentId, department.ManagerEmployeeId, department.ManagerName,
+        department.EmployeeCount, department.Status == "Active");
 
     // ------------------------------------------------------------ designations
 
@@ -654,21 +579,6 @@ public sealed class OrganizationService(
             throw new AppValidationException(new Dictionary<string, string[]>
             {
                 ["employeeId"] = ["Employee was not found in this workspace"]
-            });
-    }
-
-    private async Task EnsureDepartmentParentAsync(Guid tenantId, Guid? parentId, Guid? selfId, CancellationToken ct)
-    {
-        if (parentId is not { } id)
-            return;
-
-        if (selfId is { } current && current == id)
-            throw new BusinessRuleException("A department cannot be its own parent");
-
-        if (!await unitOfWork.Organization.Departments.ExistsAsync(d => d.Id == id && d.TenantId == tenantId, ct))
-            throw new AppValidationException(new Dictionary<string, string[]>
-            {
-                ["parentDepartmentId"] = ["Parent department was not found in this workspace"]
             });
     }
 
