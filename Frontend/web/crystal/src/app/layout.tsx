@@ -12,7 +12,31 @@ export default function RootLayout() {
                 <Outlet />
             </div>
             <ReactQueryDevtools position="bottom-right" />
-            <Toaster position="top-right" theme="dark" />
+            <Toaster
+                position="top-center"
+                theme="light"
+                richColors={false}
+                gap={8}
+                toastOptions={{
+                    style: {
+                        fontFamily: "'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        background: '#111827',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '999px',
+                        padding: '12px 20px',
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        boxShadow: '0 8px 32px rgba(15, 23, 42, 0.18)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        minWidth: '0',
+                        width: 'fit-content',
+                        maxWidth: 'none',
+                    },
+                }}
+            />
         </QueryClientProvider>
     )
 }

@@ -42,6 +42,69 @@ interface Project {
   memberCount: number
   taskCount: number
   completedTaskCount: number
+  customerId?: string | null
+  currency: string
+  clientPortalEnabled: boolean
+  clientApprovalRequired: boolean
+  progressPercent: number
+  progressMethod: string
+}
+
+interface Customer {
+  id: string
+  name: string
+  isActive: boolean
+}
+
+interface ProjectSummary {
+  projectId: string
+  budgetedHours: number
+  allocatedHours: number
+  submittedHours: number
+  internallyApprovedHours: number
+  clientApprovedHours: number
+  billableHours: number
+  remainingHours: number
+  budgetValue: number
+  labourCost: number
+  progressPercent: number
+  progressMethod: string
+}
+
+interface Milestone {
+  id: string
+  name: string
+  dueDate: string
+  isCompleted: boolean
+}
+
+interface ProjectUpdate {
+  id: string
+  title: string
+  visibility: string
+  publishedAt?: string | null
+}
+
+interface Requirement {
+  id: string
+  title: string
+  status: string
+  estimatedHours: number
+  estimatedValue: number
+}
+
+interface Feedback {
+  id: string
+  comment: string
+  status: string
+  rating?: number | null
+}
+
+interface ProjectDocument {
+  id: string
+  title: string
+  fileUrl?: string | null
+  clientVisible: boolean
 }
 
 interface PagedResult<T> {
@@ -118,6 +181,7 @@ const emptyForm = () => ({
   name: '',
   code: '',
   clientName: '',
+  customerId: '',
   description: '',
   projectType: 'Fixed',
   priority: 'Medium',
@@ -125,6 +189,9 @@ const emptyForm = () => ({
   endDate: '',
   budgetedHours: '40',
   billableHoursBudget: '40',
+  currency: 'USD',
+  clientPortalEnabled: false,
+  clientApprovalRequired: false,
   managerEmployeeId: '',
 })
 
@@ -175,12 +242,56 @@ export default function ProjectsListPage() {
     enabled: createOpen,
   })
 
+  const { data: customers } = useQuery({
+    queryKey: ['customers', 'project-options'],
+    queryFn: () =>
+      apiClient.get<PagedResult<Customer>>('/communication/customers?page=1&pageSize=200'),
+    enabled: createOpen,
+  })
+
+  const { data: summary } = useQuery({
+    queryKey: ['projects', detailId ?? '', 'summary'],
+    queryFn: () => apiClient.get<ProjectSummary>(`/projects/${detailId}/summary`),
+    enabled: Boolean(detailId),
+  })
+
+  const { data: milestones } = useQuery({
+    queryKey: ['projects', detailId ?? '', 'milestones'],
+    queryFn: () => apiClient.get<Milestone[]>(`/projects/${detailId}/milestones`),
+    enabled: Boolean(detailId),
+  })
+
+  const { data: projectUpdates } = useQuery({
+    queryKey: ['projects', detailId ?? '', 'updates'],
+    queryFn: () => apiClient.get<ProjectUpdate[]>(`/projects/${detailId}/updates`),
+    enabled: Boolean(detailId),
+  })
+
+  const { data: requirements } = useQuery({
+    queryKey: ['projects', detailId ?? '', 'requirements'],
+    queryFn: () => apiClient.get<Requirement[]>(`/projects/${detailId}/requirements`),
+    enabled: Boolean(detailId),
+  })
+
+  const { data: feedback } = useQuery({
+    queryKey: ['projects', detailId ?? '', 'feedback'],
+    queryFn: () => apiClient.get<Feedback[]>(`/projects/${detailId}/feedback`),
+    enabled: Boolean(detailId),
+  })
+
+  const { data: documents } = useQuery({
+    queryKey: ['projects', detailId ?? '', 'documents'],
+    queryFn: () => apiClient.get<ProjectDocument[]>(`/projects/${detailId}/documents`),
+    enabled: Boolean(detailId),
+  })
+
   const createProject = useMutation({
     mutationFn: () =>
       apiClient.post<Project>('/projects', {
         name: form.name.trim(),
         code: form.code.trim(),
         clientName: form.clientName.trim() || null,
+        customerId: form.customerId || null,
         description: form.description.trim() || null,
         projectType: form.projectType.trim(),
         priority: form.priority,
@@ -188,6 +299,9 @@ export default function ProjectsListPage() {
         endDate: form.endDate || null,
         budgetedHours: Number(form.budgetedHours) || 0,
         billableHoursBudget: Number(form.billableHoursBudget) || 0,
+        currency: form.currency,
+        clientPortalEnabled: form.clientPortalEnabled,
+        clientApprovalRequired: form.clientApprovalRequired,
         managerEmployeeId: form.managerEmployeeId || null,
       }),
     onSuccess: (project) => {
@@ -212,7 +326,10 @@ export default function ProjectsListPage() {
   const totalPages = Math.max(1, projects?.totalPages ?? 1)
   const canCreate = can('projects', 'create')
 
-  const canSubmit = form.name.trim().length > 0 && form.code.trim().length > 0
+  const canSubmit =
+    form.name.trim().length > 0 &&
+    form.code.trim().length > 0 &&
+    Boolean(form.customerId)
 
   return (
     <div className="p-4 md:p-6">
@@ -394,7 +511,54 @@ export default function ProjectsListPage() {
                   <p className="text-xs text-text-sub">{detail.description}</p>
                 ) : null}
 
+                {summary ? (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      ['Budget', `${summary.remainingHours.toFixed(1)}h remaining`],
+                      ['Submitted', `${summary.submittedHours.toFixed(1)}h`],
+                      ['Internal approved', `${summary.internallyApprovedHours.toFixed(1)}h`],
+                      ['Client approved', `${summary.clientApprovedHours.toFixed(1)}h`],
+                    ].map(([label, value]) => (
+                      <div key={label} className="rounded-lg border border-border bg-bg-card-hover/20 p-3">
+                        <p className="text-[10px] text-text-soft">{label}</p>
+                        <p className="text-xs font-semibold text-text-strong">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
                 <Separator />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <h3 className="mb-2 text-xs font-semibold text-text-strong">Milestones</h3>
+                    <ul className="space-y-1 text-[11px] text-text-sub">
+                      {(milestones ?? []).slice(0, 4).map((milestone) => (
+                        <li key={milestone.id} className="rounded-md border border-border px-2 py-1.5">
+                          {milestone.name} · {formatDate(milestone.dueDate)}
+                          {milestone.isCompleted ? ' · Complete' : ''}
+                        </li>
+                      ))}
+                      {!milestones?.length ? <li className="text-text-soft">No milestones.</li> : null}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-xs font-semibold text-text-strong">Client collaboration</h3>
+                    <p className="text-[11px] text-text-sub">
+                      {(projectUpdates ?? []).length} updates · {(requirements ?? []).length} requirements · {(feedback ?? []).length} feedback · {(documents ?? []).length} documents
+                    </p>
+                    {(requirements ?? []).slice(0, 3).map((item) => (
+                      <p key={item.id} className="mt-1 text-[11px] text-text-sub">
+                        {item.title} · {item.status}
+                      </p>
+                    ))}
+                    {(feedback ?? []).slice(0, 2).map((item) => (
+                      <p key={item.id} className="mt-1 text-[11px] text-text-sub">
+                        Feedback: {item.status}
+                      </p>
+                    ))}
+                  </div>
+                </div>
 
                 <div>
                   <h3 className="mb-2 text-xs font-semibold text-text-strong">Team</h3>
@@ -505,6 +669,22 @@ export default function ProjectsListPage() {
                   value={form.clientName}
                   onChange={(event) => setForm({ ...form, clientName: event.target.value })}
                 />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="customer">Customer *</Label>
+                <select
+                  id="customer"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
+                  value={form.customerId}
+                  onChange={(event) => setForm({ ...form, customerId: event.target.value })}
+                >
+                  <option value="">Select customer</option>
+                  {(customers?.items ?? []).filter((customer) => customer.isActive).map((customer) => (
+                    <option key={customer.id} value={customer.id}>
+                      {customer.name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="projectType">Project type</Label>

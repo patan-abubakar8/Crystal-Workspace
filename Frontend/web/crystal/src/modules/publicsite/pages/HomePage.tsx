@@ -7,7 +7,7 @@ import { CTASection } from '../components/CTASection'
 
 export function HomePage() {
     return (
-        <div className="min-h-screen bg-bg-base">
+        <div className="min-h-screen bg-white text-[#111827] font-sans antialiased selection:bg-[#DCFCE7] selection:text-[#111827]">
             <Navbar />
             <main>
                 <HeroSection />

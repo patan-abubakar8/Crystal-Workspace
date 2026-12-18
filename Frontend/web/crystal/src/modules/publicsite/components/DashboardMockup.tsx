@@ -1,93 +1,93 @@
-﻿/**
- * Dashboard Mockup Component
- * Shows actual HRMS features - Employees, Leaves, Attendance, Payroll, etc.
- */
+import { CheckCircle2, Clock, TrendingUp, Users } from 'lucide-react'
 
+/**
+ * Light-mode workspace showcase card inspired by the clean white device/card frame.
+ */
 export function DashboardMockup() {
     return (
-        <div className="relative w-full">
-            {/* Main Dashboard Container */}
-            <div className="relative w-full bg-[#13161E] border border-[#1A1D27] rounded-2xl overflow-hidden shadow-2xl">
-                {/* Browser chrome */}
-                <div className="flex items-center justify-between px-4 py-3 bg-[#0F1117] border-b border-[#1A1D27]">
-                    <div className="flex items-center gap-3">
-                        <div className="flex gap-1.5">
-                            <div className="w-3 h-3 rounded-full bg-red-500/70" />
-                            <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
-                            <div className="w-3 h-3 rounded-full bg-green-500/70" />
-                        </div>
-                        <span className="text-xs text-[#7A7E8A] font-mono">crystal.app</span>
+        <div className="relative w-full max-w-[360px] mx-auto">
+            <div className="bg-white border border-slate-200/90 rounded-[28px] p-5 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.12)]">
+                {/* Top Header */}
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div>
+                        <p className="text-xs text-[#6B7280]">Welcome back,</p>
+                        <p className="text-sm font-semibold text-[#111827]">Crystal Workspace</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+                        Live Sync
+                    </span>
+                </div>
+
+                {/* Primary Metric + Donut-like Progress Ring */}
+                <div className="py-5 flex items-center justify-between gap-4">
+                    <div>
+                        <p className="text-[11px] font-medium text-[#6B7280] uppercase tracking-wider">Active Workforce</p>
+                        <p className="text-3xl font-bold text-[#111827] tracking-tight mt-1">1,248</p>
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A] mt-1">
+                            <TrendingUp className="size-3.5" />
+                            +14.2% this month
+                        </span>
+                    </div>
+
+                    {/* Visual Ring */}
+                    <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
+                            <circle cx="18" cy="18" r="15" fill="none" stroke="#F1F5F9" strokeWidth="4" />
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15"
+                                fill="none"
+                                stroke="#22C55E"
+                                strokeWidth="4"
+                                strokeDasharray="68 100"
+                                strokeLinecap="round"
+                            />
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15"
+                                fill="none"
+                                stroke="#38BDF8"
+                                strokeWidth="4"
+                                strokeDasharray="18 100"
+                                strokeDashoffset="-72"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                        <span className="absolute text-xs font-bold text-[#111827]">94%</span>
                     </div>
                 </div>
 
-                {/* Dashboard Content */}
-                <div className="p-6 space-y-5">
-                    {/* Main Navigation - HR Features */}
-                    <div className="flex items-center gap-4 pb-4 border-b border-[#1A1D27]">
-                        {['Employees', 'Leaves', 'Attendance', 'Payroll'].map((item) => (
-                            <div key={item} className={`text-xs font-medium px-3 py-1.5 rounded ${item === 'Employees' ? 'bg-[#10B981]/20 text-[#10B981]' : 'text-[#9EA3B5]'}`}>
-                                {item}
+                {/* Mini Modules Breakdown */}
+                <div className="space-y-2.5">
+                    {[
+                        { label: 'Attendance Checked In', value: '96.4%', icon: CheckCircle2, color: 'text-[#16A34A]', bg: 'bg-[#DCFCE7]' },
+                        { label: 'Active Sprint Tasks', value: '142 open', icon: Clock, color: 'text-[#0284C7]', bg: 'bg-[#E0F2FE]' },
+                        { label: 'Departments Online', value: '18 teams', icon: Users, color: 'text-[#D97706]', bg: 'bg-[#FEF3C7]' },
+                    ].map((row) => (
+                        <div
+                            key={row.label}
+                            className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-100"
+                        >
+                            <div className="flex items-center gap-2.5">
+                                <span className={`w-7 h-7 rounded-lg ${row.bg} ${row.color} flex items-center justify-center`}>
+                                    <row.icon className="size-3.5" />
+                                </span>
+                                <span className="text-xs font-medium text-[#374151]">{row.label}</span>
                             </div>
-                        ))}
-                    </div>
-
-                    {/* Employee Data View */}
-                    <div className="space-y-4">
-                        {/* Header with search */}
-                        <div className="flex items-center justify-between">
-                            <div className="h-5 w-32 bg-white/10 rounded" />
-                            <div className="h-8 w-32 bg-white/5 rounded-lg border border-[#2A2D3A]" />
+                            <span className="text-xs font-semibold text-[#111827]">{row.value}</span>
                         </div>
+                    ))}
+                </div>
 
-                        {/* Employee List - showing HR data */}
-                        <div className="space-y-2">
-                            {[
-                                { name: 'John Doe', role: 'Senior Developer', status: 'âœ“ Present' },
-                                { name: 'Sarah Smith', role: 'Product Manager', status: 'ðŸ”” On Leave' },
-                                { name: 'Mike Johnson', role: 'Designer', status: 'âœ“ Present' },
-                            ].map((emp, i) => (
-                                <div key={i} className="bg-[#1A1D27] border border-[#2A2D3A] rounded-lg p-3 flex items-center justify-between">
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-[#10B981]/20 border border-[#10B981]/30" />
-                                            <div className="space-y-1">
-                                                <div className="h-2 w-24 bg-white/20 rounded" />
-                                                <div className="h-1.5 w-32 bg-white/10 rounded" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="text-xs font-medium px-2 py-1 rounded" style={{ background: i === 1 ? '#06B6D4/20' : '#10B981/20', color: i === 1 ? '#06B6D4' : '#10B981' }}>
-                                        {emp.status}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Key Metrics */}
-                    <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[#1A1D27]">
-                        {[
-                            { label: 'Total Employees', value: '245', icon: 'ðŸ‘¥' },
-                            { label: 'On Leave Today', value: '12', icon: 'ðŸ“‹' },
-                            { label: 'Pending Approvals', value: '8', icon: 'â³' },
-                        ].map((metric) => (
-                            <div key={metric.label} className="bg-[#1A1D27] border border-[#2A2D3A] rounded-lg p-3">
-                                <div className="text-xs mb-1">{metric.icon}</div>
-                                <div className="h-5 w-12 bg-white/15 rounded mb-1" />
-                                <div className="h-1.5 w-20 bg-white/5 rounded" />
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Features Callout */}
-                    <div className="bg-[#10B981]/5 border border-[#10B981]/20 rounded-lg p-3">
-                        <div className="text-xs font-medium text-[#10B981] mb-2">âœ“ Smart Features</div>
-                        <div className="text-xs text-[#9EA3B5]">Leave management â€¢ Attendance tracking â€¢ Payroll automation â€¢ Performance reviews</div>
-                    </div>
+                {/* Bottom Action Strip */}
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-[#6B7280]">
+                    <span>Isolated tenant DB</span>
+                    <span className="font-medium text-[#111827]">99.99% uptime</span>
                 </div>
             </div>
         </div>
     )
 }
-
-

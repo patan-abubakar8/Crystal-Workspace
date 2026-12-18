@@ -3,7 +3,7 @@
    Left Side: "Log in to your crystal Account" + tagline + "Know more about crystal"
    Right Side: Clean form utilizing the full screen width with no card box
    Plus Jakarta Sans typography
-   Dynamically styled for Dark & Light themes via tokens
+   Styled with the fixed light design-system tokens
    ========================================================================== */
 
 .auth-page-container {
@@ -38,18 +38,11 @@
     pointer-events: none;
     filter: blur(140px);
     z-index: 1;
-}
-
-[data-theme='dark'] .auth-ambient-aura {
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
-}
-
-[data-theme='light'] .auth-ambient-aura {
     background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
 }
 
 /* ==========================================================================
-   Full-Width Header Bar: Logo on Far Left, Theme Toggle on Far Right
+   Full-Width Header Bar: Logo on Far Left
    ========================================================================== */
 .auth-header-bar {
     width: 100%;
@@ -66,28 +59,6 @@
 .auth-logo-wrap {
     display: flex;
     align-items: center;
-}
-
-.auth-theme-toggle {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    color: var(--text-secondary);
-    border-radius: 8px;
-    width: 42px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    transition: all var(--transition-fast);
-    flex-shrink: 0;
-}
-
-.auth-theme-toggle:hover {
-    background: var(--bg-surface-hover);
-    color: var(--text-primary);
-    border-color: var(--border-focus);
 }
 
 /* ==========================================================================

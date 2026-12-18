@@ -33,6 +33,14 @@ export const queryKeys = {
     list: (filters?: Record<string, unknown>) => ['employees', 'list', filters] as const,
     detail: (id: string) => ['employees', 'detail', id] as const,
     history: (id: string) => ['employees', 'history', id] as const,
+    dashboard: ['employees', 'dashboard'] as const,
+    options: ['employees', 'options'] as const,
+    designations: ['employees', 'designations'] as const,
+    workspace: (id: string) => ['employees', 'workspace', id] as const,
+    tab: (id: string, tab: string) => ['employees', id, tab] as const,
+    nextCode: ['employees', 'next-code'] as const,
+    drafts: ['employees', 'drafts'] as const,
+    draft: (id: string) => ['employees', 'draft', id] as const,
   },
   employeeDrafts: {
     all: ['employee-drafts'] as const,
@@ -42,6 +50,20 @@ export const queryKeys = {
   },
   departments: {
     all: ['departments'] as const,
+    list: (filters?: Record<string, unknown>) => ['departments', 'list', filters] as const,
+    detail: (id: string) => ['departments', 'detail', id] as const,
+    dashboard: ['departments', 'dashboard'] as const,
+    teams: (departmentId: string) => ['departments', departmentId, 'teams'] as const,
+    children: (id: string) => ['departments', 'children', id] as const,
+    employees: (id: string, filters?: Record<string, unknown>) =>
+      ['departments', 'employees', id, filters] as const,
+    activity: (id: string) => ['departments', 'activity', id] as const,
+    transfers: (id?: string) => ['departments', 'transfers', id ?? 'all'] as const,
+    nextCode: ['departments', 'next-code'] as const,
+  },
+  teams: {
+    all: ['teams'] as const,
+    detail: (id: string) => ['teams', 'detail', id] as const,
   },
   projects: {
     all: ['projects'] as const,

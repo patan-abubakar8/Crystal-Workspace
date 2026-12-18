@@ -14,12 +14,18 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppDepartmentsRouteImport } from './routes/_app/departments'
-import { Route as AppEmployeesRouteImport } from './routes/_app/employees'
+import { Route as AppDesignSystemRouteImport } from './routes/_app/design-system'
 import { Route as AppLeavesRouteImport } from './routes/_app/leaves'
 import { Route as AppProjectsRouteImport } from './routes/_app/projects'
 import { Route as AppRolesRouteImport } from './routes/_app/roles'
 import { Route as AppTasksRouteImport } from './routes/_app/tasks'
+import { Route as AppDepartmentsIndexRouteImport } from './routes/_app/departments/index'
+import { Route as AppDepartmentsDepartmentIdRouteImport } from './routes/_app/departments/$departmentId'
+import { Route as AppDepartmentsDashboardRouteImport } from './routes/_app/departments/dashboard'
+import { Route as AppEmployeesIndexRouteImport } from './routes/_app/employees/index'
+import { Route as AppEmployeesEmployeeIdRouteImport } from './routes/_app/employees/$employeeId'
+import { Route as AppEmployeesDashboardRouteImport } from './routes/_app/employees/dashboard'
+import { Route as AppEmployeesNewRouteImport } from './routes/_app/employees/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,14 +51,9 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppDepartmentsRoute = AppDepartmentsRouteImport.update({
-  id: '/departments',
-  path: '/departments',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmployeesRoute = AppEmployeesRouteImport.update({
-  id: '/employees',
-  path: '/employees',
+const AppDesignSystemRoute = AppDesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLeavesRoute = AppLeavesRouteImport.update({
@@ -75,30 +76,78 @@ const AppTasksRoute = AppTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDepartmentsIndexRoute = AppDepartmentsIndexRouteImport.update({
+  id: '/departments/',
+  path: '/departments/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDepartmentsDepartmentIdRoute =
+  AppDepartmentsDepartmentIdRouteImport.update({
+    id: '/departments/$departmentId',
+    path: '/departments/$departmentId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppDepartmentsDashboardRoute = AppDepartmentsDashboardRouteImport.update({
+  id: '/departments/dashboard',
+  path: '/departments/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmployeesIndexRoute = AppEmployeesIndexRouteImport.update({
+  id: '/employees/',
+  path: '/employees/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmployeesEmployeeIdRoute = AppEmployeesEmployeeIdRouteImport.update({
+  id: '/employees/$employeeId',
+  path: '/employees/$employeeId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmployeesDashboardRoute = AppEmployeesDashboardRouteImport.update({
+  id: '/employees/dashboard',
+  path: '/employees/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmployeesNewRoute = AppEmployeesNewRouteImport.update({
+  id: '/employees/new',
+  path: '/employees/new',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/attendance': typeof AppAttendanceRoute
   '/dashboard': typeof AppDashboardRoute
-  '/departments': typeof AppDepartmentsRoute
-  '/employees': typeof AppEmployeesRoute
+  '/design-system': typeof AppDesignSystemRoute
   '/leaves': typeof AppLeavesRoute
   '/projects': typeof AppProjectsRoute
   '/roles': typeof AppRolesRoute
   '/tasks': typeof AppTasksRoute
+  '/departments/$departmentId': typeof AppDepartmentsDepartmentIdRoute
+  '/departments/dashboard': typeof AppDepartmentsDashboardRoute
+  '/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
+  '/employees/dashboard': typeof AppEmployeesDashboardRoute
+  '/employees/new': typeof AppEmployeesNewRoute
+  '/departments/': typeof AppDepartmentsIndexRoute
+  '/employees/': typeof AppEmployeesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/attendance': typeof AppAttendanceRoute
   '/dashboard': typeof AppDashboardRoute
-  '/departments': typeof AppDepartmentsRoute
-  '/employees': typeof AppEmployeesRoute
+  '/design-system': typeof AppDesignSystemRoute
   '/leaves': typeof AppLeavesRoute
   '/projects': typeof AppProjectsRoute
   '/roles': typeof AppRolesRoute
   '/tasks': typeof AppTasksRoute
+  '/departments/$departmentId': typeof AppDepartmentsDepartmentIdRoute
+  '/departments/dashboard': typeof AppDepartmentsDashboardRoute
+  '/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
+  '/employees/dashboard': typeof AppEmployeesDashboardRoute
+  '/employees/new': typeof AppEmployeesNewRoute
+  '/departments': typeof AppDepartmentsIndexRoute
+  '/employees': typeof AppEmployeesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,12 +156,18 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/attendance': typeof AppAttendanceRoute
   '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/departments': typeof AppDepartmentsRoute
-  '/_app/employees': typeof AppEmployeesRoute
+  '/_app/design-system': typeof AppDesignSystemRoute
   '/_app/leaves': typeof AppLeavesRoute
   '/_app/projects': typeof AppProjectsRoute
   '/_app/roles': typeof AppRolesRoute
   '/_app/tasks': typeof AppTasksRoute
+  '/_app/departments/$departmentId': typeof AppDepartmentsDepartmentIdRoute
+  '/_app/departments/dashboard': typeof AppDepartmentsDashboardRoute
+  '/_app/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
+  '/_app/employees/dashboard': typeof AppEmployeesDashboardRoute
+  '/_app/employees/new': typeof AppEmployeesNewRoute
+  '/_app/departments/': typeof AppDepartmentsIndexRoute
+  '/_app/employees/': typeof AppEmployeesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,24 +176,36 @@ export interface FileRouteTypes {
     | '/login'
     | '/attendance'
     | '/dashboard'
-    | '/departments'
-    | '/employees'
+    | '/design-system'
     | '/leaves'
     | '/projects'
     | '/roles'
     | '/tasks'
+    | '/departments/$departmentId'
+    | '/departments/dashboard'
+    | '/employees/$employeeId'
+    | '/employees/dashboard'
+    | '/employees/new'
+    | '/departments/'
+    | '/employees/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/attendance'
     | '/dashboard'
-    | '/departments'
-    | '/employees'
+    | '/design-system'
     | '/leaves'
     | '/projects'
     | '/roles'
     | '/tasks'
+    | '/departments/$departmentId'
+    | '/departments/dashboard'
+    | '/employees/$employeeId'
+    | '/employees/dashboard'
+    | '/employees/new'
+    | '/departments'
+    | '/employees'
   id:
     | '__root__'
     | '/'
@@ -146,12 +213,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/attendance'
     | '/_app/dashboard'
-    | '/_app/departments'
-    | '/_app/employees'
+    | '/_app/design-system'
     | '/_app/leaves'
     | '/_app/projects'
     | '/_app/roles'
     | '/_app/tasks'
+    | '/_app/departments/$departmentId'
+    | '/_app/departments/dashboard'
+    | '/_app/employees/$employeeId'
+    | '/_app/employees/dashboard'
+    | '/_app/employees/new'
+    | '/_app/departments/'
+    | '/_app/employees/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,18 +270,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/departments': {
-      id: '/_app/departments'
-      path: '/departments'
-      fullPath: '/departments'
-      preLoaderRoute: typeof AppDepartmentsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/employees': {
-      id: '/_app/employees'
-      path: '/employees'
-      fullPath: '/employees'
-      preLoaderRoute: typeof AppEmployeesRouteImport
+    '/_app/design-system': {
+      id: '/_app/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof AppDesignSystemRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/leaves': {
@@ -239,29 +305,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTasksRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/departments/': {
+      id: '/_app/departments/'
+      path: '/departments'
+      fullPath: '/departments/'
+      preLoaderRoute: typeof AppDepartmentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/departments/$departmentId': {
+      id: '/_app/departments/$departmentId'
+      path: '/departments/$departmentId'
+      fullPath: '/departments/$departmentId'
+      preLoaderRoute: typeof AppDepartmentsDepartmentIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/departments/dashboard': {
+      id: '/_app/departments/dashboard'
+      path: '/departments/dashboard'
+      fullPath: '/departments/dashboard'
+      preLoaderRoute: typeof AppDepartmentsDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/': {
+      id: '/_app/employees/'
+      path: '/employees'
+      fullPath: '/employees/'
+      preLoaderRoute: typeof AppEmployeesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/$employeeId': {
+      id: '/_app/employees/$employeeId'
+      path: '/employees/$employeeId'
+      fullPath: '/employees/$employeeId'
+      preLoaderRoute: typeof AppEmployeesEmployeeIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/dashboard': {
+      id: '/_app/employees/dashboard'
+      path: '/employees/dashboard'
+      fullPath: '/employees/dashboard'
+      preLoaderRoute: typeof AppEmployeesDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/new': {
+      id: '/_app/employees/new'
+      path: '/employees/new'
+      fullPath: '/employees/new'
+      preLoaderRoute: typeof AppEmployeesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppAttendanceRoute: typeof AppAttendanceRoute
   AppDashboardRoute: typeof AppDashboardRoute
-  AppDepartmentsRoute: typeof AppDepartmentsRoute
-  AppEmployeesRoute: typeof AppEmployeesRoute
+  AppDesignSystemRoute: typeof AppDesignSystemRoute
   AppLeavesRoute: typeof AppLeavesRoute
   AppProjectsRoute: typeof AppProjectsRoute
   AppRolesRoute: typeof AppRolesRoute
   AppTasksRoute: typeof AppTasksRoute
+  AppDepartmentsDepartmentIdRoute: typeof AppDepartmentsDepartmentIdRoute
+  AppDepartmentsDashboardRoute: typeof AppDepartmentsDashboardRoute
+  AppEmployeesEmployeeIdRoute: typeof AppEmployeesEmployeeIdRoute
+  AppEmployeesDashboardRoute: typeof AppEmployeesDashboardRoute
+  AppEmployeesNewRoute: typeof AppEmployeesNewRoute
+  AppDepartmentsIndexRoute: typeof AppDepartmentsIndexRoute
+  AppEmployeesIndexRoute: typeof AppEmployeesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAttendanceRoute: AppAttendanceRoute,
   AppDashboardRoute: AppDashboardRoute,
-  AppDepartmentsRoute: AppDepartmentsRoute,
-  AppEmployeesRoute: AppEmployeesRoute,
+  AppDesignSystemRoute: AppDesignSystemRoute,
   AppLeavesRoute: AppLeavesRoute,
   AppProjectsRoute: AppProjectsRoute,
   AppRolesRoute: AppRolesRoute,
   AppTasksRoute: AppTasksRoute,
+  AppDepartmentsDepartmentIdRoute: AppDepartmentsDepartmentIdRoute,
+  AppDepartmentsDashboardRoute: AppDepartmentsDashboardRoute,
+  AppEmployeesEmployeeIdRoute: AppEmployeesEmployeeIdRoute,
+  AppEmployeesDashboardRoute: AppEmployeesDashboardRoute,
+  AppEmployeesNewRoute: AppEmployeesNewRoute,
+  AppDepartmentsIndexRoute: AppDepartmentsIndexRoute,
+  AppEmployeesIndexRoute: AppEmployeesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

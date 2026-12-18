@@ -1,181 +1,232 @@
-﻿import { useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+﻿import { Fragment, useState } from 'react'
+import { Link, useRouterState } from '@tanstack/react-router'
 import {
-  LogOut,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Sun,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Gem,
   X,
 } from 'lucide-react'
-import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
-import { useAuth } from '@/modules/auth/context/AuthContext'
 import { usePermissions } from '@/core/context/PermissionContext'
-import { useTheme } from '@/core/context/ThemeContext'
 import { NAV_SECTIONS } from './navItems'
-
-const COLLAPSED_KEY = 'crystalspace_sidebar_collapsed'
-
-const readCollapsed = (): boolean => {
-  try {
-    return localStorage.getItem(COLLAPSED_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
 
 interface SidebarProps {
   isMobileOpen?: boolean
   onCloseMobile?: () => void
+  isCollapsed?: boolean
+  onCollapseToggle?: () => void
 }
 
-export function Sidebar({ isMobileOpen = false, onCloseMobile }: SidebarProps) {
-  const { user, logout } = useAuth()
+export function Sidebar({
+  isMobileOpen = false,
+  onCloseMobile,
+  isCollapsed: controlledCollapsed,
+  onCollapseToggle,
+}: SidebarProps) {
+  const [isCollapsed, setIsCollapsed] = useState(false)
+  const collapsed = controlledCollapsed ?? isCollapsed
+
   const { permissions, isLoading: permissionsLoading, can } = usePermissions()
-  const { theme, toggleTheme } = useTheme()
-  const navigate = useNavigate()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
 
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(readCollapsed)
-
-  const toggleCollapsed = () => {
-    setIsCollapsed((previous) => {
-      const next = !previous
-      try {
-        localStorage.setItem(COLLAPSED_KEY, String(next))
-      } catch {
-        // collapsing is a convenience; navigation works without storage
-      }
-      return next
-    })
-  }
-
-  // The API enforces permissions on every request. Until the map arrives (or if
-  // it is unavailable) show the full navigation instead of an empty shell.
   const canSee = (module?: string) =>
     !module || permissionsLoading || !permissions || can(module, 'view')
 
   const visibleSections = NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => canSee(item.permission)),
+    items: section.items.flatMap((item) => {
+      if (item.type === 'link') {
+        return canSee(item.permission) ? [item] : []
+      }
+
+      const children = item.items.filter((child) => canSee(child.permission))
+      return children.length > 0 ? [{ ...item, items: children }] : []
+    }),
   })).filter((section) => section.items.length > 0)
 
-  const handleLogout = () => {
-    logout()
-    onCloseMobile?.()
-    navigate({ to: '/login' })
+  const handleCollapseToggle = () => {
+    if (onCollapseToggle) {
+      onCollapseToggle()
+    } else {
+      setIsCollapsed((prev) => !prev)
+    }
   }
-
-  const initial = (user?.fullName || user?.email || '?').charAt(0).toUpperCase()
 
   return (
     <aside
       aria-label="Main navigation"
       className={cn(
-        'z-50 flex h-full shrink-0 flex-col border-r border-border bg-white rounded-lg shadow-md px-3 py-4 transition-[width] duration-200',
-        isCollapsed ? 'w-[76px]' : 'w-64',
-        'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-64 max-md:shadow-xl',
+        'z-50 flex h-full shrink-0 flex-col bg-bg-card shadow-sm transition-all duration-300',
+        collapsed ? 'w-[64px]' : 'w-[228px]',
+        'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-72 max-md:rounded-none max-md:border-y-0 max-md:border-l-0 max-md:shadow-2xl',
         isMobileOpen ? 'max-md:flex' : 'max-md:hidden'
       )}
     >
-      <div className="flex items-center justify-between gap-2 px-1">
-        <Link to="/dashboard" className="flex min-w-0 items-center gap-2 font-semibold">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
-            â—ˆ
+      <div className="flex h-16 items-center justify-between px-3 max-md:justify-between max-md:px-4">
+        <Link
+          to="/dashboard"
+          onClick={onCloseMobile}
+          aria-label="Crystal home"
+          title="Crystal"
+          className={cn(
+            'flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors',
+            'hover:bg-bg-card-hover',
+            collapsed ? 'justify-center' : 'justify-start'
+          )}
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-text-strong text-bg-base shadow-sm">
+            <Gem className="size-5" />
           </span>
-          {!isCollapsed && <span className="truncate">Crystal</span>}
+          {!collapsed && (
+            <span className="text-[0.96rem] font-semibold text-text-strong max-md:inline">
+              Crystal
+            </span>
+          )}
         </Link>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 max-md:hidden"
-          onClick={toggleCollapsed}
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {isCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
-        </Button>
+        {!isMobileOpen && (
+          <button
+            type="button"
+            onClick={handleCollapseToggle}
+            aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+            className="size-8 rounded-lg text-text-soft transition-colors hover:bg-bg-card-hover hover:text-text-strong"
+          >
+            {collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+          </button>
+        )}
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 md:hidden"
-          onClick={onCloseMobile}
-          aria-label="Close navigation"
-        >
-          <X className="size-4" />
-        </Button>
+        {isMobileOpen && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation"
+            className="grid size-9 place-items-center rounded-xl text-text-sub transition-colors hover:bg-bg-card-hover hover:text-text-strong md:hidden"
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
 
-      <nav className="mt-4 flex-1 overflow-y-auto">
-        {visibleSections.map((section) => (
-          <div key={section.label} className="mb-4">
-            {!isCollapsed && (
-              <p className="px-2 pb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {section.label}
-              </p>
-            )}
-            <ul className="space-y-1">
-              {section.items.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    onClick={onCloseMobile}
-                    title={isCollapsed ? item.label : undefined}
-                    className={cn(
-                      'flex items-center gap-3 rounded-md px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
-                      isCollapsed && 'justify-center'
-                    )}
-                    activeProps={{ className: 'bg-accent text-accent-foreground' }}
-                  >
-                    <item.icon className="size-4 shrink-0" />
-                    {!isCollapsed && <span className="truncate">{item.label}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <nav className="flex-1 overflow-y-auto px-3 py-2 max-md:px-3 max-md:py-2">
+        <ul className="space-y-0">
+          {visibleSections.map((section) => (
+            <Fragment key={section.label}>
+              {section.items.map((item) => {
+                const Icon = item.icon
+                if (item.type === 'group') {
+                  const isActive = item.items.some(
+                    (child) => pathname === child.to || pathname.startsWith(`${child.to}/`)
+                  )
+                  const isExpanded = expandedGroups[item.label] ?? isActive
+                  return (
+                    <li key={item.label}>
+                      <button
+                        type="button"
+                        title={item.label}
+                        aria-label={item.label}
+                        aria-expanded={isExpanded}
+                        onClick={() =>
+                          setExpandedGroups((current) => ({
+                            ...current,
+                            [item.label]: !isExpanded,
+                          }))
+                        }
+                        className={cn(
+                          'flex w-full items-center gap-3 rounded-full px-3 py-2 text-text-sub outline-none transition-colors',
+                          'hover:bg-bg-card-hover hover:text-text-strong focus-visible:ring-2 focus-visible:ring-ring',
+                          isActive && 'bg-primary-light text-primary',
+                          collapsed ? 'justify-center px-2' : 'justify-start px-3',
+                          'max-md:mx-0 max-md:h-9 max-md:w-full max-md:justify-start max-md:gap-3 max-md:px-3'
+                        )}
+                      >
+                        <Icon className="size-[18px] shrink-0" />
+                        {!collapsed && (
+                          <>
+                            <span className="flex-1 text-left text-[0.83rem] font-normal max-md:inline">
+                              {item.label}
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                'size-4 shrink-0 transition-transform',
+                                isExpanded && 'rotate-180'
+                              )}
+                            />
+                          </>
+                        )}
+                      </button>
+                      {isExpanded && (
+                        <ul
+                          className={cn(
+                            'mt-0.5 space-y-0',
+                            !collapsed && 'ml-3 border-l border-border pl-2'
+                          )}
+                        >
+                          {item.items.map((child) => {
+                            const ChildIcon = child.icon
+                            return (
+                              <li key={child.to}>
+                                <Link
+                                  to={child.to}
+                                  onClick={onCloseMobile}
+                                  title={child.label}
+                                  aria-label={child.label}
+                                  className={cn(
+                                    'flex w-full items-center gap-3 rounded-full px-3 py-1.5 text-text-sub outline-none transition-colors',
+                                    'hover:bg-bg-card-hover hover:text-text-strong focus-visible:ring-2 focus-visible:ring-ring',
+                                    'data-[status=active]:bg-primary-light data-[status=active]:text-primary',
+                                    'data-[status=active]:hover:bg-primary-light',
+                                    collapsed ? 'justify-center px-2' : 'justify-start px-3',
+                                    'max-md:mx-0 max-md:h-9 max-md:w-full max-md:justify-start max-md:gap-3 max-md:px-3'
+                                  )}
+                                >
+                                  <ChildIcon className="size-[18px] shrink-0" />
+                                  {!collapsed && (
+                                    <span className="text-[0.83rem] font-normal max-md:inline">
+                                      {child.label}
+                                    </span>
+                                  )}
+                                </Link>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  )
+                }
+
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={onCloseMobile}
+                      title={item.label}
+                      aria-label={item.label}
+                      className={cn(
+                        'flex w-full items-center gap-3 px-3 py-2 rounded-full text-text-sub outline-none transition-colors',
+                        'hover:bg-bg-card-hover hover:text-text-strong focus-visible:ring-2 focus-visible:ring-ring',
+                        'data-[status=active]:bg-primary-light data-[status=active]:text-primary',
+                        'data-[status=active]:hover:bg-primary-light',
+                        collapsed ? 'justify-center px-2' : 'justify-start px-3',
+                        'max-md:mx-0 max-md:h-9 max-md:w-full max-md:justify-start max-md:gap-3 max-md:px-3'
+                      )}
+                    >
+                      <Icon className="size-[18px] shrink-0" />
+                      {!collapsed && (
+                        <span className="text-[0.83rem] font-normal max-md:inline">
+                          {item.label}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+            </Fragment>
+          ))}
+        </ul>
       </nav>
-
-      <div className="mt-auto space-y-2 border-t border-border pt-3">
-        <div className={cn('flex items-center gap-2 px-1 py-1.5', isCollapsed && 'justify-center')}>
-          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
-            {initial}
-          </span>
-          {!isCollapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium">{user?.fullName ?? user?.email ?? 'Signed in'}</p>
-              <p className="truncate text-xs text-muted-foreground">{user?.roleName ?? ''}</p>
-            </div>
-          )}
-        </div>
-
-        <div className={cn('flex gap-1', isCollapsed ? 'flex-col' : 'flex-col')}>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleTheme}
-            className={cn('justify-start gap-2 text-muted-foreground', isCollapsed && 'justify-center px-0')}
-          >
-            {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            {!isCollapsed && (theme === 'dark' ? 'Light mode' : 'Dark mode')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className={cn(
-              'justify-start gap-2 text-muted-foreground hover:text-destructive',
-              isCollapsed && 'justify-center px-0'
-            )}
-          >
-            <LogOut className="size-4" />
-            {!isCollapsed && 'Sign out'}
-          </Button>
-        </div>
-      </div>
     </aside>
   )
 }
-

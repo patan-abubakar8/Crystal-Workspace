@@ -244,6 +244,8 @@ export interface PagePermission {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  canExport?: boolean;
+  canArchive?: boolean;
 }
 
 export type PermissionsMap = Record<string, PagePermission>;

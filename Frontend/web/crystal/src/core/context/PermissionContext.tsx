@@ -5,7 +5,7 @@ import { apiClient } from '../api/client';
 import { queryKeys } from '../api/queryClient';
 import type { PermissionsMap } from '../../types';
 
-export type PermissionAction = 'view' | 'create' | 'update' | 'delete';
+export type PermissionAction = 'view' | 'create' | 'update' | 'delete' | 'export' | 'archive';
 
 interface PermissionContextValue {
   permissions: PermissionsMap | undefined;
@@ -49,6 +49,10 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           return !!perm.canUpdate;
         case 'delete':
           return !!perm.canDelete;
+        case 'export':
+          return !!perm.canExport;
+        case 'archive':
+          return !!perm.canArchive;
         default:
           return false;
       }

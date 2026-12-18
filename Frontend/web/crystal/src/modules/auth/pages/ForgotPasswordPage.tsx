@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
-import { useTheme } from '../../../core/context/ThemeContext';
 import { useNotification } from '../../../core/context/NotificationContext';
 import { CrystalLogo } from '../../../core/ui/CrystalLogo';
 import {
-  Moon,
-  Sun,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -21,7 +18,6 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
   onBackToLogin,
   onNavigateToLanding,
 }) => {
-  const { theme, toggleTheme } = useTheme();
   const { success } = useNotification();
 
   const [email, setEmail] = useState('');
@@ -69,21 +65,11 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
       {/* Soft Ambient Crystal Glow */}
       <div className="auth-ambient-aura" />
 
-      {/* TOP HEADER BAR: Brand Logo on Left, Theme Toggle on Right */}
+      {/* TOP HEADER BAR: Brand Logo */}
       <header className="auth-header-bar">
         <div className="auth-logo-wrap">
-          <CrystalLogo variant="full" height={36} theme={theme} />
+          <CrystalLogo variant="full" height={36} />
         </div>
-
-        <button
-          id="btn-forgot-theme-toggle"
-          onClick={toggleTheme}
-          className="auth-theme-toggle"
-          title="Toggle color theme"
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
       </header>
 
       {/* TWO-COLUMN UNBOXED CONTENT (NO CARD CONTAINER) */}

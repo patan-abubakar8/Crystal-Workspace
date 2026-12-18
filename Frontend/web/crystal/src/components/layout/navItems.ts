@@ -5,22 +5,27 @@ import {
   Clock,
   FolderKanban,
   LayoutDashboard,
+  Paintbrush,
   ShieldCheck,
   Users,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 
 export type AppRoutePath =
   | '/dashboard'
   | '/employees'
+  | '/employees/dashboard'
   | '/departments'
   | '/projects'
   | '/tasks'
   | '/attendance'
   | '/leaves'
   | '/roles'
+  | '/design-system'
 
 export interface NavItem {
+  type: 'link'
   label: string
   to: AppRoutePath
   icon: LucideIcon
@@ -28,9 +33,18 @@ export interface NavItem {
   permission?: string
 }
 
+export interface NavGroup {
+  type: 'group'
+  label: string
+  icon: LucideIcon
+  items: NavItem[]
+}
+
+export type NavEntry = NavItem | NavGroup
+
 export interface NavSection {
   label: string
-  items: NavItem[]
+  items: NavEntry[]
 }
 
 /**
@@ -41,22 +55,39 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Main',
     items: [
-      { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, permission: 'dashboard' },
-      { label: 'Employees', to: '/employees', icon: Users, permission: 'employees' },
-      { label: 'Departments', to: '/departments', icon: Building2, permission: 'departments' },
-      { label: 'Projects', to: '/projects', icon: FolderKanban, permission: 'projects' },
-      { label: 'Tasks', to: '/tasks', icon: CircleCheck, permission: 'projects' },
+      { type: 'link', label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, permission: 'dashboard' },
+      {
+        type: 'link',
+        label: 'Workforce',
+        to: '/employees/dashboard',
+        icon: UsersRound,
+        permission: 'employees',
+      },
+      { type: 'link', label: 'Projects', to: '/projects', icon: FolderKanban, permission: 'projects' },
+      { type: 'link', label: 'Tasks', to: '/tasks', icon: CircleCheck, permission: 'projects' },
     ],
   },
   {
     label: 'People & time',
     items: [
-      { label: 'Attendance', to: '/attendance', icon: Clock, permission: 'attendance' },
-      { label: 'Leaves', to: '/leaves', icon: CalendarCheck, permission: 'leave' },
+      { type: 'link', label: 'Attendance', to: '/attendance', icon: Clock, permission: 'attendance' },
+      { type: 'link', label: 'Leaves', to: '/leaves', icon: CalendarCheck, permission: 'leave' },
     ],
   },
   {
     label: 'Administration',
-    items: [{ label: 'Roles & permissions', to: '/roles', icon: ShieldCheck, permission: 'roles' }],
+    items: [
+      {
+        type: 'group',
+        label: 'Administration',
+        icon: ShieldCheck,
+        items: [
+          { type: 'link', label: 'Employees', to: '/employees', icon: Users, permission: 'employees' },
+          { type: 'link', label: 'Departments', to: '/departments', icon: Building2, permission: 'departments' },
+          { type: 'link', label: 'Roles & permissions', to: '/roles', icon: ShieldCheck, permission: 'roles' },
+          { type: 'link', label: 'Design System', to: '/design-system', icon: Paintbrush },
+        ],
+      },
+    ],
   },
 ]

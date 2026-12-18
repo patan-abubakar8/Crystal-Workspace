@@ -143,6 +143,46 @@ class HttpClient {
     });
   }
 
+  /**
+   * Posts multipart form data. The browser sets the boundary, so no
+   * Content-Type header is sent here.
+   */
+  public async postForm<T>(endpoint: string, formData: FormData): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    const token = this.getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+
+    try {
+      const response = await fetch(url, { method: 'POST', body: formData, headers });
+      const responseData = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new ApiError(
+          responseData?.error ||
+            responseData?.message ||
+            `Request failed with status ${response.status}`,
+          response.status,
+          responseData
+        );
+      }
+
+      if (responseData && typeof responseData === 'object' && 'data' in responseData) {
+        return (responseData as { data: T }).data;
+      }
+
+      return responseData as T;
+    } catch (err) {
+      if (err instanceof ApiError) {
+        throw err;
+      }
+      throw new ApiError((err as Error).message || 'Network connection error.', 0);
+    }
+  }
+
   public put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PUT',
