@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   CircleCheck,
   Clock,
+  Database,
   FolderKanban,
   LayoutDashboard,
   Paintbrush,
@@ -22,6 +23,7 @@ export type AppRoutePath =
   | '/attendance'
   | '/leaves'
   | '/roles'
+  | '/setup-data'
   | '/design-system'
 
 export interface NavItem {
@@ -31,6 +33,7 @@ export interface NavItem {
   icon: LucideIcon
   /** Module key in the permission map; items without one are always visible. */
   permission?: string
+  permissionAnyOf?: string[]
 }
 
 export interface NavGroup {
@@ -85,6 +88,13 @@ export const NAV_SECTIONS: NavSection[] = [
           { type: 'link', label: 'Employees', to: '/employees', icon: Users, permission: 'employees' },
           { type: 'link', label: 'Departments', to: '/departments', icon: Building2, permission: 'departments' },
           { type: 'link', label: 'Roles & permissions', to: '/roles', icon: ShieldCheck, permission: 'roles' },
+          {
+            type: 'link',
+            label: 'Setup Data',
+            to: '/setup-data',
+            icon: Database,
+            permissionAnyOf: ['leave', 'projects'],
+          },
           { type: 'link', label: 'Design System', to: '/design-system', icon: Paintbrush },
         ],
       },

@@ -16,7 +16,6 @@ import {
   Label,
   Separator,
 } from '@/components/ui'
-import { cn } from '@/lib/utils'
 import { apiClient, ApiError } from '@/core/api/client'
 import { queryKeys } from '@/core/api/queryClient'
 import { useNotification } from '@/core/context/NotificationContext'
@@ -51,6 +50,12 @@ interface Project {
 }
 
 interface Customer {
+  id: string
+  name: string
+  isActive: boolean
+}
+
+interface ProjectTypeOption {
   id: string
   name: string
   isActive: boolean
@@ -246,6 +251,12 @@ export default function ProjectsListPage() {
     queryKey: ['customers', 'project-options'],
     queryFn: () =>
       apiClient.get<PagedResult<Customer>>('/communication/customers?page=1&pageSize=200'),
+    enabled: createOpen,
+  })
+
+  const { data: projectTypes = [] } = useQuery({
+    queryKey: queryKeys.projects.types(true),
+    queryFn: () => apiClient.get<ProjectTypeOption[]>('/projects/types?activeOnly=true'),
     enabled: createOpen,
   })
 
@@ -688,12 +699,20 @@ export default function ProjectsListPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="projectType">Project type</Label>
-                <Input
+                <select
                   id="projectType"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground"
                   value={form.projectType}
                   onChange={(event) => setForm({ ...form, projectType: event.target.value })}
-                  placeholder="Fixed, Retainer, Internalâ€¦"
-                />
+                  required
+                >
+                  <option value="">Select project type</option>
+                  {projectTypes.map((type) => (
+                    <option key={type.id} value={type.name}>
+                      {type.name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="priority">Priority</Label>

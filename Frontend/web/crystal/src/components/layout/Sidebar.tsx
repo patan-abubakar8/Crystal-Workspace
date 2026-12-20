@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { usePermissions } from '@/core/context/PermissionContext'
-import { NAV_SECTIONS } from './navItems'
+import { NAV_SECTIONS, type NavEntry, type NavSection } from './navItems'
 
 interface SidebarProps {
   isMobileOpen?: boolean
@@ -31,17 +31,21 @@ export function Sidebar({
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
 
-  const canSee = (module?: string) =>
-    !module || permissionsLoading || !permissions || can(module, 'view')
+  const canSee = (module?: string, permissionAnyOf?: string[]) =>
+    (!module && !permissionAnyOf) ||
+    permissionsLoading ||
+    !permissions ||
+    Boolean(module && can(module, 'view')) ||
+    Boolean(permissionAnyOf?.some((permission) => can(permission, 'view')))
 
-  const visibleSections = NAV_SECTIONS.map((section) => ({
+  const visibleSections: NavSection[] = NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.flatMap((item) => {
+    items: section.items.flatMap<NavEntry>((item) => {
       if (item.type === 'link') {
-        return canSee(item.permission) ? [item] : []
+        return canSee(item.permission, item.permissionAnyOf) ? [item] : []
       }
 
-      const children = item.items.filter((child) => canSee(child.permission))
+      const children = item.items.filter((child) => canSee(child.permission, child.permissionAnyOf))
       return children.length > 0 ? [{ ...item, items: children }] : []
     }),
   })).filter((section) => section.items.length > 0)

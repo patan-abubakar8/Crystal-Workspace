@@ -67,6 +67,7 @@ export const queryKeys = {
   },
   projects: {
     all: ['projects'] as const,
+    types: (activeOnly = false) => ['projects', 'types', activeOnly] as const,
     detail: (id: string) => ['projects', id] as const,
     tasks: (id: string) => ['projects', id, 'tasks'] as const,
     members: (id: string) => ['projects', id, 'members'] as const,

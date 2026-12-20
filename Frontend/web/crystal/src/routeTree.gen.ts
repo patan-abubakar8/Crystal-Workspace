@@ -18,6 +18,7 @@ import { Route as AppDesignSystemRouteImport } from './routes/_app/design-system
 import { Route as AppLeavesRouteImport } from './routes/_app/leaves'
 import { Route as AppProjectsRouteImport } from './routes/_app/projects'
 import { Route as AppRolesRouteImport } from './routes/_app/roles'
+import { Route as AppSetupDataRouteImport } from './routes/_app/setup-data'
 import { Route as AppTasksRouteImport } from './routes/_app/tasks'
 import { Route as AppDepartmentsIndexRouteImport } from './routes/_app/departments/index'
 import { Route as AppDepartmentsDepartmentIdRouteImport } from './routes/_app/departments/$departmentId'
@@ -71,6 +72,11 @@ const AppRolesRoute = AppRolesRouteImport.update({
   path: '/roles',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSetupDataRoute = AppSetupDataRouteImport.update({
+  id: '/setup-data',
+  path: '/setup-data',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTasksRoute = AppTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/leaves': typeof AppLeavesRoute
   '/projects': typeof AppProjectsRoute
   '/roles': typeof AppRolesRoute
+  '/setup-data': typeof AppSetupDataRoute
   '/tasks': typeof AppTasksRoute
   '/departments/$departmentId': typeof AppDepartmentsDepartmentIdRoute
   '/departments/dashboard': typeof AppDepartmentsDashboardRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/leaves': typeof AppLeavesRoute
   '/projects': typeof AppProjectsRoute
   '/roles': typeof AppRolesRoute
+  '/setup-data': typeof AppSetupDataRoute
   '/tasks': typeof AppTasksRoute
   '/departments/$departmentId': typeof AppDepartmentsDepartmentIdRoute
   '/departments/dashboard': typeof AppDepartmentsDashboardRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_app/leaves': typeof AppLeavesRoute
   '/_app/projects': typeof AppProjectsRoute
   '/_app/roles': typeof AppRolesRoute
+  '/_app/setup-data': typeof AppSetupDataRoute
   '/_app/tasks': typeof AppTasksRoute
   '/_app/departments/$departmentId': typeof AppDepartmentsDepartmentIdRoute
   '/_app/departments/dashboard': typeof AppDepartmentsDashboardRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/leaves'
     | '/projects'
     | '/roles'
+    | '/setup-data'
     | '/tasks'
     | '/departments/$departmentId'
     | '/departments/dashboard'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/leaves'
     | '/projects'
     | '/roles'
+    | '/setup-data'
     | '/tasks'
     | '/departments/$departmentId'
     | '/departments/dashboard'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/_app/leaves'
     | '/_app/projects'
     | '/_app/roles'
+    | '/_app/setup-data'
     | '/_app/tasks'
     | '/_app/departments/$departmentId'
     | '/_app/departments/dashboard'
@@ -298,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRolesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/setup-data': {
+      id: '/_app/setup-data'
+      path: '/setup-data'
+      fullPath: '/setup-data'
+      preLoaderRoute: typeof AppSetupDataRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/tasks': {
       id: '/_app/tasks'
       path: '/tasks'
@@ -364,6 +383,7 @@ interface AppRouteChildren {
   AppLeavesRoute: typeof AppLeavesRoute
   AppProjectsRoute: typeof AppProjectsRoute
   AppRolesRoute: typeof AppRolesRoute
+  AppSetupDataRoute: typeof AppSetupDataRoute
   AppTasksRoute: typeof AppTasksRoute
   AppDepartmentsDepartmentIdRoute: typeof AppDepartmentsDepartmentIdRoute
   AppDepartmentsDashboardRoute: typeof AppDepartmentsDashboardRoute
@@ -381,6 +401,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLeavesRoute: AppLeavesRoute,
   AppProjectsRoute: AppProjectsRoute,
   AppRolesRoute: AppRolesRoute,
+  AppSetupDataRoute: AppSetupDataRoute,
   AppTasksRoute: AppTasksRoute,
   AppDepartmentsDepartmentIdRoute: AppDepartmentsDepartmentIdRoute,
   AppDepartmentsDashboardRoute: AppDepartmentsDashboardRoute,
