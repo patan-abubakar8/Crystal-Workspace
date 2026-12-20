@@ -63,7 +63,7 @@ const QUICK_FILTERS = [
 
 export default function DepartmentDirectoryPage() {
   const navigate = useNavigate()
-  const pageHeaderHost = useContext(PageHeaderContext)
+  const { heading: pageHeaderHost } = useContext(PageHeaderContext)
   const { can } = usePermissions()
   const { success, error } = useNotification()
 

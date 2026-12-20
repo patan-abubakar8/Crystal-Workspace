@@ -79,7 +79,7 @@ const QUICK_FILTERS = [
 
 export default function EmployeeDirectoryPage() {
   const navigate = useNavigate()
-  const pageHeaderHost = useContext(PageHeaderContext)
+  const { heading: pageHeaderHost } = useContext(PageHeaderContext)
   const { can } = usePermissions()
   const { user } = useAuth()
   const { success, error, info } = useNotification()
@@ -580,18 +580,19 @@ export default function EmployeeDirectoryPage() {
             </Button>
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
             {isLoading
               ? Array.from({ length: 6 }).map((_, index) => (
                   <div
                     key={index}
-                    className="h-64 animate-pulse rounded-2xl border border-border bg-bg-card"
+                    className="mx-auto h-[406px] w-full max-w-[300px] animate-pulse rounded-3xl border border-border bg-bg-card"
                   />
                 ))
-              : items.map((employee) => (
+              : items.map((employee, index) => (
                   <EmployeeCard
                     key={employee.id}
                     employee={employee}
+                    index={index}
                     selected={selected.has(employee.id)}
                     onToggle={() => toggleSelection(employee.id)}
                     onOpen={() => openProfile(employee)}

@@ -210,12 +210,39 @@ body {
     transition-delay: 0.40s;
 }
 
+@keyframes employee-card-entrance {
+    from {
+        opacity: 0;
+        filter: blur(3px);
+    }
+
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+.employee-card-entrance {
+    animation: employee-card-entrance 420ms ease-out both;
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .reveal {
         opacity: 1;
         transform: none;
         transition: none;
+    }
+
+    .employee-card-entrance,
+    .employee-card-entrance * {
+        animation: none;
+        transition: none !important;
+    }
+
+    .employee-card-entrance,
+    .employee-card-entrance:hover {
+        transform: none;
     }
 }
 
@@ -236,6 +263,14 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--border-active);
+}
+
+.employee-profile-tabs {
+    scrollbar-width: none;
+}
+
+.employee-profile-tabs::-webkit-scrollbar {
+    display: none;
 }
 
 /* Utilities */

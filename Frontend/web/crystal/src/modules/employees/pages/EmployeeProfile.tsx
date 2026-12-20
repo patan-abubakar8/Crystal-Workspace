@@ -1,7 +1,33 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { useContext, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
-import { AlertTriangle, CalendarDays, Clock, FolderKanban, Mail, MapPin, Pencil, Phone, Plus, Users } from 'lucide-react'
 import {
+  AlertTriangle,
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  Briefcase,
+  Building2,
+  CalendarCheck,
+  CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
+  Clock,
+  FileText,
+  FolderKanban,
+  IdCard,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  UserRound,
+  Users,
+} from 'lucide-react'
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
   Button,
   Card,
   CardContent,
@@ -16,6 +42,7 @@ import {
   Separator,
 } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { PageHeaderContext } from '../../../components/layout/PageHeaderContext'
 import { ApiError } from '@/core/api/client'
 import { useNotification } from '@/core/context/NotificationContext'
 import { usePermissions } from '@/core/context/PermissionContext'
@@ -33,7 +60,6 @@ import {
   useHistoryTab,
   useRestoreEmployee,
 } from '../hooks/useEmployees'
-import { EmployeeProfileHeader } from '../components/EmployeeProfileHeader'
 import { EditEmployeeDialog } from '../components/EditEmployeeDialog'
 import {
   ActivityTab,
@@ -52,6 +78,7 @@ import {
   dateInputValue,
   formatDate,
   formatDateTime,
+  initials,
   labelize,
 } from '../utils/employee.helpers'
 
@@ -89,11 +116,24 @@ const TAB_LABELS: Record<ProfileTab, string> = {
   activity: 'Activity',
 }
 
-function Info({ label, value }: { label: string; value?: string | number | null }) {
+function Info({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string
+  value?: string | number | null
+  icon?: typeof Mail
+}) {
   return (
-    <div>
-      <p className="text-[10px] uppercase tracking-wide text-text-soft">{label}</p>
-      <p className="text-xs text-text-strong">{value === '' || value === null || value === undefined ? '—' : value}</p>
+    <div className="flex min-w-0 items-start gap-2">
+      {Icon ? <Icon className="mt-0.5 size-3.5 shrink-0 text-text-soft" aria-hidden="true" /> : null}
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-wide text-text-soft">{label}</p>
+        <p className="truncate text-xs text-text-strong">
+          {value === '' || value === null || value === undefined ? '—' : value}
+        </p>
+      </div>
     </div>
   )
 }
@@ -110,19 +150,23 @@ function MetricTile({
   icon: typeof Clock
 }) {
   return (
-    <div className="rounded-xl border border-border bg-bg-surface p-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[10px] uppercase tracking-wide text-text-soft">{label}</p>
-        <Icon className="size-3.5 text-text-soft" />
+    <div className="group relative overflow-hidden rounded-2xl border border-border bg-bg-card p-4 transition-shadow hover:shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-text-soft">{label}</p>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <Icon className="size-4" />
+        </span>
       </div>
-      <p className="mt-1 text-base font-semibold text-text-strong">{value}</p>
-      <p className="text-[11px] text-text-soft">{hint}</p>
+      <p className="mt-2 text-2xl font-medium tracking-tight text-text-strong">{value}</p>
+      <p className="mt-1 text-[11px] text-text-soft">{hint}</p>
+      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-emerald-500/70 via-sky-500/50 to-transparent" />
     </div>
   )
 }
 
 export default function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
   const navigate = useNavigate()
+  const pageHeaderHosts = useContext(PageHeaderContext)
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const { success, error, info } = useNotification()
@@ -280,57 +324,133 @@ export default function EmployeeProfilePage({ employeeId }: { employeeId: string
 
   return (
     <div className="p-4 md:p-6">
-      <div className="mx-auto max-w-7xl space-y-4">
-        <EmployeeProfileHeader
-          employee={employee}
-          canEdit={canEdit}
-          canArchive={canArchive}
-          isBusy={archiveEmployee.isPending || restoreEmployee.isPending}
-          onBack={() => navigate({ to: '/employees' })}
-          onEdit={() => setEditOpen(true)}
-          onArchive={() => setArchiveOpen(true)}
-          onRestore={handleRestore}
-          onChangeStatus={openStatusDialog}
-        />
-
-        <div className="overflow-x-auto rounded-xl border border-border bg-bg-card">
-          <nav className="flex min-w-max items-center gap-1 p-1.5" aria-label="Employee profile sections">
-            {TABS.map((entry) => (
-              <button
-                key={entry}
-                type="button"
-                onClick={() => setTab(entry)}
-                aria-current={tab === entry ? 'page' : undefined}
-                className={cn(
-                  'whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-colors',
-                  tab === entry
-                    ? 'bg-text-strong text-bg-base'
-                    : 'text-text-sub hover:bg-bg-card-hover hover:text-text-strong'
-                )}
+      {pageHeaderHosts.heading
+        ? createPortal(
+            <h1 className="truncate text-lg font-medium tracking-tight text-text-strong">
+              {employee.fullName}
+            </h1>,
+            pageHeaderHosts.heading
+          )
+        : null}
+      {pageHeaderHosts.actions
+        ? createPortal(
+            <div className="flex items-center gap-2">
+              {canEdit ? (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={openStatusDialog}
+                    disabled={archiveEmployee.isPending || restoreEmployee.isPending}
+                  >
+                    Change status
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditOpen(true)}
+                    disabled={archiveEmployee.isPending || restoreEmployee.isPending}
+                  >
+                    <Pencil className="mr-1.5 size-4" />
+                    Edit
+                  </Button>
+                </>
+              ) : null}
+              {canArchive && !employee.isArchived ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setArchiveOpen(true)}
+                  disabled={archiveEmployee.isPending || restoreEmployee.isPending}
+                >
+                  <Archive className="mr-1.5 size-4" />
+                  Archive
+                </Button>
+              ) : null}
+              {canArchive && employee.isArchived ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRestore}
+                  disabled={archiveEmployee.isPending || restoreEmployee.isPending}
+                >
+                  <ArchiveRestore className="mr-1.5 size-4" />
+                  Restore
+                </Button>
+              ) : null}
+            </div>,
+            pageHeaderHosts.actions
+          )
+        : null}
+      {pageHeaderHosts.tabs
+        ? createPortal(
+            <div className="flex min-w-0 items-center justify-between gap-4">
+              <nav
+                className="employee-profile-tabs flex min-w-0 flex-1 items-center gap-2 overflow-x-auto"
+                aria-label="Employee profile sections"
               >
-                {TAB_LABELS[entry]}
-              </button>
-            ))}
-          </nav>
-        </div>
-
+                {TABS.map((entry) => (
+                  <button
+                    key={entry}
+                    type="button"
+                    onClick={() => setTab(entry)}
+                    aria-current={tab === entry ? 'page' : undefined}
+                    className={cn(
+                      'whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-normal transition-colors',
+                      tab === entry
+                        ? 'border-primary/30 bg-primary-light text-primary'
+                        : 'border-border bg-bg-card text-text-sub hover:bg-bg-card-hover hover:text-text-strong'
+                    )}
+                  >
+                    {TAB_LABELS[entry]}
+                  </button>
+                ))}
+              </nav>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate({ to: '/employees' })}
+                className="shrink-0"
+              >
+                <ArrowLeft className="mr-1.5 size-4" />
+                Back
+              </Button>
+            </div>,
+            pageHeaderHosts.tabs
+          )
+        : null}
+      <div className="mx-auto max-w-7xl space-y-4">
         {tab === 'overview' ? (
           <div className="space-y-4">
-            {workspace.isError ? (
-              <Card>
-                <CardContent className="p-8 text-center">
-                  <AlertTriangle className="mx-auto size-6 text-amber-500" />
-                  <p className="mt-2 text-xs font-semibold text-text-strong">
-                    This workspace section is restricted
-                  </p>
-                  <p className="mt-1 text-[11px] text-text-soft">
-                    You can see the directory entry but not this employee's private records.
-                  </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Card className="overflow-hidden">
+                <CardContent className="flex h-full items-center gap-3 p-4">
+                  <Avatar className="size-12 shrink-0 rounded-xl">
+                    {employee.photoUrl ? <AvatarImage src={employee.photoUrl} alt="" /> : null}
+                    <AvatarFallback className="rounded-xl bg-primary/15 text-sm font-medium text-primary">
+                      {initials(employee.fullName)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-text-sub">
+                      <span className="truncate font-medium uppercase tracking-wide">
+                        Profile completion
+                      </span>
+                      <span className="shrink-0 text-text-strong">
+                        {employee.profileCompletion}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-card-hover">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-500"
+                        style={{ width: `${employee.profileCompletion}%` }}
+                      />
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {!workspace.isError ? (
+                <>
                   <MetricTile
                     label="Present this month"
                     value={workspace.data?.presentDays ?? 0}
@@ -355,104 +475,160 @@ export default function EmployeeProfilePage({ employeeId }: { employeeId: string
                     hint={`${workspace.data?.activeAssets ?? 0} assigned assets`}
                     icon={Clock}
                   />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                  <Card className="lg:col-span-2">
-                    <CardContent className="p-5">
-                      <h2 className="text-xs font-semibold text-text-strong">Employment summary</h2>
-                      <p className="mb-4 text-[11px] text-text-soft">
-                        The identity every other module references.
+                  <MetricTile
+                    label="Open tasks"
+                    value={workspace.data?.openTasks ?? 0}
+                    hint="Tasks requiring action"
+                    icon={ClipboardList}
+                  />
+                  <MetricTile
+                    label="Overdue tasks"
+                    value={workspace.data?.overdueTasks ?? 0}
+                    hint="Tasks past their due date"
+                    icon={AlertTriangle}
+                  />
+                  <MetricTile
+                    label="Absent days"
+                    value={workspace.data?.absentDays ?? 0}
+                    hint="Recorded absences"
+                    icon={UserRound}
+                  />
+                </>
+              ) : null}
+            </div>
+            {workspace.isError ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <AlertTriangle className="mx-auto size-6 text-amber-500" />
+                  <p className="mt-2 text-xs font-semibold text-text-strong">
+                    This workspace section is restricted
+                  </p>
+                  <p className="mt-1 text-[11px] text-text-soft">
+                    You can see the directory entry but not this employee's private records.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)]">
+                <Card>
+                  <CardContent className="p-5">
+                    <div className="mb-5">
+                      <h2 className="text-sm font-medium text-text-strong">Employment overview</h2>
+                      <p className="mt-1 text-[11px] text-text-soft">
+                        Team placement and key employment details.
                       </p>
+                    </div>
 
-                      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                        <Info label="Employee ID" value={employee.employeeCode} />
-                        <Info label="Department" value={employee.departmentName} />
-                        <Info label="Designation" value={employee.designationTitle} />
-                        <Info label="Job title" value={employee.jobTitle} />
-                        <Info label="Reporting manager" value={employee.managerName} />
-                        <Info label="Employment type" value={labelize(employee.employmentType)} />
-                        <Info label="Work mode" value={labelize(employee.workMode)} />
-                        <Info label="Joined" value={formatDate(employee.dateOfJoining)} />
-                        <Info label="Probation ends" value={formatDate(employee.probationEndsAt)} />
-                        <Info label="Weekly working days" value={employee.weeklyWorkingDays} />
-                        <Info
-                          label="Document status"
-                          value={`${workspace.data?.documentCount ?? 0} files · ${
-                            workspace.data?.pendingDocumentCount ?? 0
-                          } pending`}
-                        />
-                        <Info label="Onboarding" value={labelize(employee.onboardingStatus)} />
-                      </div>
-
-                      <Separator className="my-4" />
-
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="rounded-lg border border-border p-3 text-center">
-                          <p className="text-base font-semibold text-text-strong">
-                            {workspace.data?.openTasks ?? 0}
-                          </p>
-                          <p className="text-[10px] uppercase tracking-wide text-text-soft">
-                            Open tasks
-                          </p>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <section className="rounded-xl border border-border bg-bg-surface p-4">
+                        <h3 className="mb-4 text-[11px] font-medium uppercase tracking-wide text-text-sub">
+                          Team & role
+                        </h3>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+                          <Info
+                            icon={IdCard}
+                            label="Employee ID"
+                            value={employee.employeeCode}
+                          />
+                          <Info
+                            icon={Building2}
+                            label="Department"
+                            value={employee.departmentName}
+                          />
+                          <Info
+                            icon={Briefcase}
+                            label="Designation"
+                            value={employee.designationTitle}
+                          />
+                          <Info icon={Briefcase} label="Job title" value={employee.jobTitle} />
+                          <Info
+                            icon={Users}
+                            label="Reporting manager"
+                            value={employee.managerName}
+                          />
                         </div>
-                        <div className="rounded-lg border border-border p-3 text-center">
-                          <p className="text-base font-semibold text-rose-500">
-                            {workspace.data?.overdueTasks ?? 0}
-                          </p>
-                          <p className="text-[10px] uppercase tracking-wide text-text-soft">
-                            Overdue
-                          </p>
+                      </section>
+
+                      <section className="rounded-xl border border-border bg-bg-surface p-4">
+                        <h3 className="mb-4 text-[11px] font-medium uppercase tracking-wide text-text-sub">
+                          Employment
+                        </h3>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+                          <Info
+                            icon={Briefcase}
+                            label="Employment type"
+                            value={labelize(employee.employmentType)}
+                          />
+                          <Info icon={MapPin} label="Work mode" value={labelize(employee.workMode)} />
+                          <Info
+                            icon={CalendarDays}
+                            label="Joined"
+                            value={formatDate(employee.dateOfJoining)}
+                          />
+                          <Info
+                            icon={CalendarCheck}
+                            label="Probation ends"
+                            value={formatDate(employee.probationEndsAt)}
+                          />
+                          <Info
+                            icon={CalendarDays}
+                            label="Weekly working days"
+                            value={employee.weeklyWorkingDays}
+                          />
+                          <Info
+                            icon={FileText}
+                            label="Document status"
+                            value={`${workspace.data?.documentCount ?? 0} files · ${
+                              workspace.data?.pendingDocumentCount ?? 0
+                            } pending`}
+                          />
+                          <Info
+                            icon={ClipboardCheck}
+                            label="Onboarding"
+                            value={labelize(employee.onboardingStatus)}
+                          />
                         </div>
-                        <div className="rounded-lg border border-border p-3 text-center">
-                          <p className="text-base font-semibold text-text-strong">
-                            {workspace.data?.absentDays ?? 0}
-                          </p>
-                          <p className="text-[10px] uppercase tracking-wide text-text-soft">
-                            Absent days
-                          </p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      </section>
+                    </div>
+                  </CardContent>
+                </Card>
 
-                  <Card>
-                    <CardContent className="p-5">
-                      <h2 className="text-xs font-semibold text-text-strong">Recent activity</h2>
-                      <p className="mb-3 text-[11px] text-text-soft">Latest recorded changes.</p>
+                <Card>
+                  <CardContent className="flex h-full flex-col p-5">
+                    <div className="mb-4">
+                      <h2 className="text-sm font-medium text-text-strong">Recent activity</h2>
+                      <p className="mt-1 text-[11px] text-text-soft">Latest recorded changes.</p>
+                    </div>
 
-                      {(workspace.data?.recentActivity ?? []).length === 0 ? (
-                        <p className="text-xs text-text-soft">No activity recorded yet.</p>
-                      ) : (
-                        <ol className="space-y-3">
-                          {(workspace.data?.recentActivity ?? []).map((entry) => (
-                            <li key={entry.id} className="flex gap-2">
-                              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
-                              <div>
-                                <p className="text-[11px] text-text-strong">
-                                  {entry.details || labelize(entry.action)}
-                                </p>
-                                <p className="text-[10px] text-text-soft">
-                                  {formatDateTime(entry.occurredAt)}
-                                </p>
-                              </div>
-                            </li>
-                          ))}
-                        </ol>
-                      )}
+                    {(workspace.data?.recentActivity ?? []).length === 0 ? (
+                      <p className="text-xs text-text-soft">No activity recorded yet.</p>
+                    ) : (
+                      <ol className="ml-1 space-y-4 border-l border-border pl-4">
+                        {(workspace.data?.recentActivity ?? []).map((entry) => (
+                          <li key={entry.id} className="relative">
+                            <span className="absolute -left-[1.32rem] top-1 size-2 rounded-full bg-primary ring-4 ring-bg-card" />
+                            <p className="text-[11px] text-text-strong">
+                              {entry.details || labelize(entry.action)}
+                            </p>
+                            <p className="mt-1 text-[10px] text-text-soft">
+                              {formatDateTime(entry.occurredAt)}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
 
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-3 w-full text-primary"
-                        onClick={() => setTab('activity')}
-                      >
-                        View full audit trail
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </div>
-              </>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-auto w-full pt-4 text-primary"
+                      onClick={() => setTab('activity')}
+                    >
+                      View full audit trail
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
             )}
           </div>
         ) : null}

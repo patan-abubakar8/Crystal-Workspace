@@ -179,6 +179,7 @@ The global header is shared by the authenticated shell, but its content is suppl
 - Employee directory header: `Employees` title and secondary actions on the first row; quick-filter pills (`All`, `Active`, `Inactive`, `Drafts`) on the left of the second row, with employee search, Filters, and New Employee aligned to the right edge.
 - Put employee totals in the quick-filter pills; do not add separate KPI cards or duplicate employee-count text.
 - Use the full available width for the employee directory. Keep rows-per-page beside the bottom pagination controls.
+- Employee cards use a portrait overlapping the top edge of the white card, colored accent shapes behind its sides, and a centered name/title. Keep status, contact/organization details, completion, join date, and actions available. Use a subtle staggered entrance and hover motion, disabled for reduced-motion preferences.
 - Department directory follows the same two-row header pattern: `Departments` title with Overview and Export actions above; quick-filter pills (`All`, `Active`, `Inactive`, `Drafts`) on the left, with search, Filters, and New Department on the right. Show department totals in the pills, keep advanced filters (including sort and direction) inside Filters, and place rows-per-page beside bottom pagination.
 - Export
 - Column visibility/table settings
