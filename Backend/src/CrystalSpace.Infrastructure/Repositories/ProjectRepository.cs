@@ -8,6 +8,7 @@ namespace CrystalSpace.Infrastructure.Repositories;
 public sealed class ProjectRepository(ApplicationDbContext context)
     : Repository<Project>(context), IProjectRepository
 {
+    public IRepository<ProjectTypeOption> TypeOptions { get; } = new Repository<ProjectTypeOption>(context);
     public IRepository<ProjectMember> Members { get; } = new Repository<ProjectMember>(context);
     public IRepository<TaskItem> Tasks { get; } = new Repository<TaskItem>(context);
     public IRepository<ProjectBudgetAdjustment> BudgetAdjustments { get; } = new Repository<ProjectBudgetAdjustment>(context);

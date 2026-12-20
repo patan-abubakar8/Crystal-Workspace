@@ -12,6 +12,9 @@ public interface IProjectService
     Task<ProjectDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default);
     Task<ProjectDto> UpdateAsync(Guid id, UpdateProjectRequest request, CancellationToken ct = default);
     Task<OperationResult> DeleteAsync(Guid id, CancellationToken ct = default);
+    Task<IReadOnlyList<ProjectTypeOptionDto>> GetProjectTypesAsync(bool activeOnly, CancellationToken ct = default);
+    Task<ProjectTypeOptionDto> CreateProjectTypeAsync(CreateProjectTypeOptionRequest request, CancellationToken ct = default);
+    Task<ProjectTypeOptionDto> UpdateProjectTypeAsync(Guid id, UpdateProjectTypeOptionRequest request, CancellationToken ct = default);
 
     Task<IReadOnlyList<ProjectMemberDto>> GetMembersAsync(Guid projectId, CancellationToken ct = default);
     Task<ProjectMemberDto> AddMemberAsync(Guid projectId, AddProjectMemberRequest request, CancellationToken ct = default);

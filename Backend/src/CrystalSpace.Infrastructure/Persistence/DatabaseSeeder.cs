@@ -327,6 +327,16 @@ public sealed class DatabaseSeeder(
         };
         context.Tenants.Add(tenant);
 
+        foreach (var name in new[] { "Fixed", "Retainer", "Internal" })
+        {
+            context.ProjectTypeOptions.Add(new ProjectTypeOption
+            {
+                TenantId = tenant.Id,
+                Name = name,
+                NormalizedName = name.ToUpperInvariant()
+            });
+        }
+
         context.Subscriptions.Add(new Subscription
         {
             TenantId = tenant.Id,

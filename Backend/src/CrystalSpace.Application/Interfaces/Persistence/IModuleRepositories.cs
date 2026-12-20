@@ -108,6 +108,7 @@ public interface IRecruitmentRepository : IRepository<JobPosting>
 
 public interface IProjectRepository : IRepository<Project>
 {
+    IRepository<ProjectTypeOption> TypeOptions { get; }
     IRepository<ProjectMember> Members { get; }
     IRepository<TaskItem> Tasks { get; }
     IRepository<ProjectBudgetAdjustment> BudgetAdjustments { get; }

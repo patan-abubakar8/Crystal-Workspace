@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:5000/api/v1
+@token = replace-with-access-token
+@projectTypeId = replace-with-project-type-id
+
+### List all tenant project types
+GET {{baseUrl}}/projects/types
+Authorization: Bearer {{token}}
+
+### List active project types for project creation
+GET {{baseUrl}}/projects/types?activeOnly=true
+Authorization: Bearer {{token}}
+
+### Create a project type
+POST {{baseUrl}}/projects/types
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Fixed-price"
+}
+
+### Update or deactivate a project type
+PUT {{baseUrl}}/projects/types/{{projectTypeId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Fixed-price",
+  "isActive": false
+}
+
+### Update a project type that does not exist
+PUT {{baseUrl}}/projects/types/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Missing",
+  "isActive": true
+}

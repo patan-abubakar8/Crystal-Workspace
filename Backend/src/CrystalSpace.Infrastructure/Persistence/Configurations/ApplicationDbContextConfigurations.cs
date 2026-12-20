@@ -291,6 +291,13 @@ internal static class ApplicationDbContextConfigurations
             entity.HasIndex(t => new { t.TenantId, t.Code }).IsUnique();
         });
 
+        modelBuilder.Entity<ProjectTypeOption>(entity =>
+        {
+            entity.Property(t => t.Name).HasMaxLength(100).IsRequired();
+            entity.Property(t => t.NormalizedName).HasMaxLength(100).IsRequired();
+            entity.HasIndex(t => new { t.TenantId, t.NormalizedName }).IsUnique();
+        });
+
         modelBuilder.Entity<LeavePolicy>(entity =>
         {
             entity.Property(p => p.Name).HasMaxLength(160).IsRequired();

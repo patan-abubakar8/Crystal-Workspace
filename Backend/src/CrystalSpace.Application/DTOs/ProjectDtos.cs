@@ -30,6 +30,14 @@ public sealed record CreateProjectRequest(
     Guid? ManagerEmployeeId, Guid? DepartmentId, string? Currency = "USD",
     bool ClientPortalEnabled = false, bool ClientApprovalRequired = false);
 
+/// <summary>Payload for creating a project type option.</summary>
+public sealed record CreateProjectTypeOptionRequest(string Name);
+
+/// <summary>A tenant-configured project type.</summary>
+public sealed record ProjectTypeOptionDto(Guid Id, string Name, bool IsActive);
+
+/// <summary>Payload for renaming or activating a project type option.</summary>
+public sealed record UpdateProjectTypeOptionRequest(string Name, bool IsActive);
 
 
 public sealed record CreateTaskRequest(

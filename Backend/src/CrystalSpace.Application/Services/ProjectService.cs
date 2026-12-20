@@ -63,6 +63,7 @@ public sealed class ProjectService(
     public async Task<ProjectDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default)
     {
         var tenantId = currentUser.RequireTenantId();
+        var projectType = await GetActiveProjectTypeAsync(tenantId, request.ProjectType, ct);
         var code = request.Code.Trim();
         if (!request.CustomerId.HasValue)
             throw new AppValidationException(new Dictionary<string, string[]>
@@ -93,7 +94,7 @@ public sealed class ProjectService(
             CustomerId = request.CustomerId,
             Description = request.Description,
             Priority = request.Priority,
-            ProjectType = string.IsNullOrWhiteSpace(request.ProjectType) ? "Fixed" : request.ProjectType.Trim(),
+            ProjectType = projectType,
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             Status = ProjectStatus.Draft,
@@ -129,12 +130,18 @@ public sealed class ProjectService(
 
         await EnsureManagerAsync(tenantId, request.ManagerEmployeeId, ct);
 
+        var requestedProjectType = NormalizeProjectTypeName(request.ProjectType);
+        var projectType = string.Equals(
+            requestedProjectType, project.ProjectType, StringComparison.OrdinalIgnoreCase)
+            ? project.ProjectType
+            : await GetActiveProjectTypeAsync(tenantId, requestedProjectType, ct);
+
         project.Name = request.Name.Trim();
         project.ClientName = request.ClientName;
         project.CustomerId = request.CustomerId;
         project.Description = request.Description;
         project.Priority = request.Priority;
-        project.ProjectType = string.IsNullOrWhiteSpace(request.ProjectType) ? project.ProjectType : request.ProjectType.Trim();
+        project.ProjectType = projectType;
         project.StartDate = request.StartDate;
         project.EndDate = request.EndDate;
         project.Status = request.Status;
@@ -153,6 +160,105 @@ public sealed class ProjectService(
 
         await unitOfWork.SaveChangesAsync(ct);
         return await GetAsync(id, ct);
+    }
+
+    public async Task<IReadOnlyList<ProjectTypeOptionDto>> GetProjectTypesAsync(
+        bool activeOnly, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var types = unitOfWork.Projects.TypeOptions.Query()
+            .Where(type => type.TenantId == tenantId);
+        if (activeOnly)
+            types = types.Where(type => type.IsActive);
+
+        return await types
+            .OrderBy(type => type.Name)
+            .Select(type => new ProjectTypeOptionDto(type.Id, type.Name, type.IsActive))
+            .ToListAsync(ct);
+    }
+
+    public async Task<ProjectTypeOptionDto> CreateProjectTypeAsync(
+        CreateProjectTypeOptionRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var name = NormalizeProjectTypeName(request.Name);
+        var normalizedName = name.ToUpperInvariant();
+        if (await unitOfWork.Projects.TypeOptions.ExistsAsync(
+                type => type.TenantId == tenantId && type.NormalizedName == normalizedName, ct))
+            throw new ConflictException($"A project type named '{name}' already exists");
+
+        var type = new ProjectTypeOption
+        {
+            TenantId = tenantId,
+            Name = name,
+            NormalizedName = normalizedName,
+            IsActive = true
+        };
+        await unitOfWork.Projects.TypeOptions.AddAsync(type, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return new ProjectTypeOptionDto(type.Id, type.Name, type.IsActive);
+    }
+
+    public async Task<ProjectTypeOptionDto> UpdateProjectTypeAsync(
+        Guid id, UpdateProjectTypeOptionRequest request, CancellationToken ct = default)
+    {
+        var tenantId = currentUser.RequireTenantId();
+        var type = await unitOfWork.Projects.TypeOptions.Query(asNoTracking: false)
+            .FirstOrDefaultAsync(option => option.Id == id && option.TenantId == tenantId, ct)
+            ?? throw new NotFoundException("Project type not found");
+        var name = NormalizeProjectTypeName(request.Name);
+        var normalizedName = name.ToUpperInvariant();
+        if (await unitOfWork.Projects.TypeOptions.ExistsAsync(
+                option => option.TenantId == tenantId &&
+                          option.Id != id &&
+                          option.NormalizedName == normalizedName, ct))
+            throw new ConflictException($"A project type named '{name}' already exists");
+
+        if (!string.Equals(type.Name, name, StringComparison.Ordinal))
+        {
+            var projects = await unitOfWork.Projects.Query(asNoTracking: false)
+                .Where(project => project.TenantId == tenantId &&
+                                  project.ProjectType.Trim().ToUpper() == type.NormalizedName)
+                .ToListAsync(ct);
+            foreach (var project in projects)
+            {
+                project.ProjectType = name;
+                project.UpdatedAt = clock.UtcNow;
+            }
+        }
+
+        type.Name = name;
+        type.NormalizedName = normalizedName;
+        type.IsActive = request.IsActive;
+        type.UpdatedAt = clock.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+        return new ProjectTypeOptionDto(type.Id, type.Name, type.IsActive);
+    }
+
+    private async Task<string> GetActiveProjectTypeAsync(
+        Guid tenantId, string requestedName, CancellationToken ct)
+    {
+        var name = NormalizeProjectTypeName(requestedName);
+        return await unitOfWork.Projects.TypeOptions.Query()
+            .Where(type => type.TenantId == tenantId && type.IsActive &&
+                           type.NormalizedName == name.ToUpperInvariant())
+            .Select(type => type.Name)
+            .FirstOrDefaultAsync(ct)
+            ?? throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["projectType"] = ["Select an active project type"]
+            });
+    }
+
+    private static string NormalizeProjectTypeName(string? name)
+    {
+        var normalized = name?.Trim() ?? string.Empty;
+        if (normalized.Length is 0 or > 100)
+            throw new AppValidationException(new Dictionary<string, string[]>
+            {
+                ["name"] = ["Project type name is required and must be 100 characters or fewer"]
+            });
+        return normalized;
     }
 
     public async Task<OperationResult> DeleteAsync(Guid id, CancellationToken ct = default)

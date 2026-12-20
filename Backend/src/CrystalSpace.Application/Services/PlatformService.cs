@@ -192,6 +192,16 @@ public sealed class PlatformService(
 
         await unitOfWork.Platform.AddAsync(tenant, ct);
 
+        foreach (var name in new[] { "Fixed", "Retainer", "Internal" })
+        {
+            await unitOfWork.Projects.TypeOptions.AddAsync(new ProjectTypeOption
+            {
+                TenantId = tenant.Id,
+                Name = name,
+                NormalizedName = name.ToUpperInvariant()
+            }, ct);
+        }
+
         if (plan is not null)
         {
             await unitOfWork.Platform.Subscriptions.AddAsync(new Subscription

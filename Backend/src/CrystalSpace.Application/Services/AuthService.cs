@@ -459,6 +459,16 @@ public sealed class AuthService(
 
     private async Task ProvisionWorkspaceDefaultsAsync(Guid tenantId, Guid ownerEmployeeId, string companyName, CancellationToken ct)
     {
+        foreach (var name in new[] { "Fixed", "Retainer", "Internal" })
+        {
+            await unitOfWork.Projects.TypeOptions.AddAsync(new ProjectTypeOption
+            {
+                TenantId = tenantId,
+                Name = name,
+                NormalizedName = name.ToUpperInvariant()
+            }, ct);
+        }
+
         var leaveTypes = new (string Name, string Code, double Days, bool Paid)[]
         {
             ("Annual Leave", "ANN", 20, true),

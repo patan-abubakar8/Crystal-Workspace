@@ -73,6 +73,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Offer> Offers => Set<Offer>();
 
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectTypeOption> ProjectTypeOptions => Set<ProjectTypeOption>();
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
     public DbSet<TaskItem> TaskItems => Set<TaskItem>();
     public DbSet<ProjectBudgetAdjustment> ProjectBudgetAdjustments => Set<ProjectBudgetAdjustment>();

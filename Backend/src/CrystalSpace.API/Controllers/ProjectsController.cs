@@ -14,6 +14,25 @@ public sealed class ProjectsController(IUnitOfService services) : ControllerBase
 {
     // ------------------------------------------------------------ projects
 
+    [HttpGet("types")]
+    [RequirePermission(PermissionCatalog.ProjectsView)]
+    public async Task<IActionResult> GetProjectTypes([FromQuery] bool activeOnly, CancellationToken ct) =>
+        Ok(ApiResponse<IReadOnlyList<ProjectTypeOptionDto>>.Ok(
+            await services.Projects.GetProjectTypesAsync(activeOnly, ct)));
+
+    [HttpPost("types")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> CreateProjectType(CreateProjectTypeOptionRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectTypeOptionDto>.Ok(
+            await services.Projects.CreateProjectTypeAsync(request, ct), "Project type created"));
+
+    [HttpPut("types/{id:guid}")]
+    [RequirePermission(PermissionCatalog.ProjectsManage)]
+    public async Task<IActionResult> UpdateProjectType(
+        Guid id, UpdateProjectTypeOptionRequest request, CancellationToken ct) =>
+        Ok(ApiResponse<ProjectTypeOptionDto>.Ok(
+            await services.Projects.UpdateProjectTypeAsync(id, request, ct), "Project type updated"));
+
     [HttpGet]
     [RequirePermission(PermissionCatalog.ProjectsView)]
     public async Task<IActionResult> GetPaged([FromQuery] PageQuery query, CancellationToken ct) =>
